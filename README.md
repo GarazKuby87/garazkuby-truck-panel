@@ -6,7 +6,7 @@ i deska z danymi prosto z gry: GPS do celu, prędkość z ograniczeniem, paliwo,
 
 Na telefonie nic nie instalujesz: panel działa w zwykłej przeglądarce (Chrome, Brave, Safari).
 
-> 🆕 **v0.1.1:** doszły przyciski **Ręczny** i **Naczepa** (podepnij/odepnij). Oba działają po przytrzymaniu, żeby nie włączyć ich przypadkiem w trasie. Poprawiony też widok w pionie. [Pobierz nową wersję](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest).
+> 🆕 **v0.1.2:** koło zębate ⚙ do wyboru przycisków (doszły zawieszenie, szyby, oś, blokada mostu, klaksony, retarder), strona startowa krok po kroku, lepsze wykrywanie gry i naprawa zablokowanej zapory. Wszystkie zmiany: [CHANGELOG](CHANGELOG.md). [Pobierz nową wersję](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest).
 
 ![Panel w ETS 2](podglad/ets2.png)
 
@@ -26,7 +26,7 @@ Wszystkie wersje: [Releases](https://github.com/GarazKuby87/garazkuby-truck-pane
 
 **Potrzebne:**
 - komputer z Windows 10 lub 11,
-- ETS 2 i/lub ATS ze Steama,
+- ETS 2 i/lub ATS (Steam albo wersja spoza Steama),
 - telefon albo tablet w **tej samej sieci Wi-Fi** co komputer.
 
 ---
@@ -51,6 +51,18 @@ Wszystkie wersje: [Releases](https://github.com/GarazKuby87/garazkuby-truck-pane
    Bez tego panel nie dostanie danych z gry.
 
 Wtyczka to darmowa telemetria `scs-telemetry.dll` (RenCloud scs-sdk-plugin). Trafia do `bin\win_x64\plugins` w folderze gry.
+
+**Przy grze widzisz „gra nie znaleziona”?** Panel szuka gry w Steamie, w rejestrze Windows i w typowych folderach na dyskach.
+Jeśli masz ją gdzie indziej (np. wersja spoza Steama), kliknij **Wskaż folder** i wybierz folder gry, czyli ten, w którym jest folder `bin`.
+Panel zapamięta go na przyszłość.
+
+#### Instalacja wtyczki bez programu
+Gdyby przycisk dalej nie działał, wtyczkę wgrasz ręcznie w 2 minuty:
+1. Pobierz [scs-telemetry.dll](https://github.com/GarazKuby87/garazkuby-truck-panel/raw/main/app/wtyczka/scs-telemetry.dll).
+2. Otwórz folder gry. W Steamie: prawy klik na grze → **Zarządzaj → Przeglądaj pliki lokalne**.
+3. Wejdź w `bin\win_x64` i utwórz tam folder `plugins`, jeśli go nie ma.
+4. Wrzuć do niego `scs-telemetry.dll`.
+5. Uruchom grę i przy pytaniu o **zaawansowane funkcje SDK** kliknij **OK**.
 
 ### 3. Wpuść telefon przez zaporę Windows
 1. W sekcji **Zapora Windows** kliknij **Dodaj regułę**.
@@ -95,14 +107,48 @@ w drugim (alternatywnym) polu tej akcji. Przycisk na kierownicy zostaje.
 
 ---
 
+## ⚙️ Wybierz, co ma być na panelu
+
+Na dole panelu jest **koło zębate ⚙**. Zaznaczasz w nim, które przyciski chcesz widzieć.
+Światła, kierunkowskazy, awaryjne, kogut, zapłon i silnik są zawsze. Resztę możesz ukryć albo dołożyć,
+np. **zawieszenie** (przód/tył w górę i w dół, reset), **szyby** (lewa/prawa w górę i w dół), oś, blokadę mostu,
+klakson, retarder i zmianę prędkości tempomatu. Wybór zapamiętuje telefon, osobno dla ETS 2 i ATS.
+Gdy wybierzesz dużo przycisków, panel sam układa je ciaśniej.
+
+| Menu koła zębatego | Zawieszenie, szyby i dodatki |
+|---|---|
+| ![Menu wyboru przycisków](podglad/kolo_menu.png) | ![Zawieszenie, szyby i dodatki](podglad/kolo_szyby.png) |
+
+Część dodatków ma domyślny klawisz w grze i działa od razu: **Oś** `U`, **Blokada mostu** `V`, **Klakson** `H`,
+**Pneumatyczny** `N`, **Retarder +/−** `;` i `'`, **Tempo +/−** `.` i `,`.
+Zawieszenie i szyby nie mają domyślnych klawiszy, więc przypisz je raz w **Opcje → Sterowanie**:
+
+| Przycisk w panelu | Akcja w grze | Klawisz |
+|---|---|---|
+| Zawieszenie: Przód ▲ / ▼ | Zawieszenie przednie w górę / w dół (*Front suspension up / down*) | `Num 1` / `End` |
+| Zawieszenie: Tył ▲ / ▼ | Zawieszenie tylne w górę / w dół (*Rear suspension up / down*) | `Insert` / `Num 2` |
+| Zawieszenie: Reset | Zawieszenie: reset (*Suspension reset*) | `-` (minus obok zera) |
+| Szyby: Lewa ▼ / ▲ | Lewe okno: otwórz / zamknij (*Left window open / close*) | `Num 0` / `Num 3` |
+| Szyby: Prawa ▼ / ▲ | Prawe okno: otwórz / zamknij (*Right window open / close*) | `F1` / `Num +` |
+
+Przyciski zawieszenia i szyb działają **dopóki trzymasz palec**, jak w ciężarówce.
+
+Klawisze są dobrane tak, żeby nie gryzły się z ReShade (menu pod `Home`) ani z MotionCab/SPF (`Delete`, `Num -`, `Num /`, `Num *`, `Num 5`, `Num 7`, `Num 9`, `PgUp`, `F9`, `F10`).
+
+---
+
 ## ❓ Coś nie działa?
 
 | Problem | Co zrobić |
 |---|---|
+| Strona na telefonie ładuje się i kończy „przekroczeniem czasu” | Telefon nie dociera do komputera. 1) Na stronie startowej przy zaporze ma być „gotowe”, a przy „Windows blokuje program” kliknij **Napraw**. 2) Antywirus z własną zaporą (ESET, Norton, Bitdefender, Kaspersky, Avast, AVG): zezwól w nim na TruckPanel.exe. 3) Wyłącz VPN. 4) Spróbuj innego adresu spod kodu QR. 5) Bez sieci gościnnej i „izolacji klientów” (AP isolation) w routerze. |
 | Telefon nie otwiera panelu | Sprawdź, czy telefon jest w tym samym Wi-Fi (nie na danych komórkowych) i czy reguła zapory ma status „gotowe”. Sieć gościnna w routerze często blokuje połączenia między urządzeniami. |
+| Przy grze „gra nie znaleziona”, nie ma przycisku Zainstaluj | Kliknij **Wskaż folder** i wybierz folder gry (ten z folderem `bin`) albo wgraj wtyczkę [ręcznie](#instalacja-wtyczki-bez-programu). |
+| Zainstaluj pokazuje błąd zapisu | Uruchom TruckPanel.exe prawym przyciskiem: **Uruchom jako administrator**. Zapis może też blokować antywirus (np. „Kontrolowany dostęp do folderów” w Windows Defender). |
 | Panel się otwiera, ale nie ma danych z gry | Wtyczka niezainstalowana albo w grze nie kliknięto **OK** przy pytaniu o SDK. Zainstaluj wtyczkę i uruchom grę ponownie. |
 | Przyciski nic nie robią | Kliknij w okno gry, żeby było aktywne. Sprawdź klawisze z tabeli powyżej. |
 | Działa wszystko poza jednym przyciskiem | Masz tę akcję na kierownicy i gra skasowała klawisz: dopisz go w drugim polu. |
+| Zapłon z panelu nie działa, gdy kierownica jest podłączona | Stacyjka w kierownicy (np. PXN) to przełącznik, który cały czas „trzyma” zapłon włączony. Wtedy gra słucha jej, a nie klawisza. Użyj stacyjki w kierownicy albo odłącz ją od akcji zapłonu w grze. |
 | Zamknąłem stronę startową | Wejdź w przeglądarce na `http://localhost:8765` albo uruchom TruckPanel.exe ponownie. |
 | Antywirus blokuje TruckPanel.exe | To fałszywy alarm, częsty przy programach spakowanych PyInstallerem. Kod jest w tym repozytorium, możesz go przejrzeć albo zbudować exe sam (niżej). |
 
@@ -120,6 +166,7 @@ Wtedy panel działa w telefonie pod adresem `http://localhost:8765`.
 - Dane z gry daje wtyczka telemetrii, a panel pokazuje je w przeglądarce telefonu.
 - Klawisze trafiają do gry tylko wtedy, gdy jej okno jest aktywne. Serwer odpowiada wyłącznie urządzeniom z sieci lokalnej,
   a zmiany na komputerze (wtyczka, zapora) można zrobić tylko ze strony otwartej na samym komputerze.
+  Inne strony otwarte w przeglądarce nie mogą wysyłać poleceń do panelu.
 - Panel nie wysyła żadnych danych do internetu.
 
 ## Budowanie ze źródeł
@@ -143,6 +190,9 @@ cab switches (lights, indicators, hazards, ignition, engine, engine brake, cruis
 1. [Download the .zip](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest/download/Garaz-Kuby-Truck-Panel.zip), unzip and run **TruckPanel.exe**
    (SmartScreen: *More info → Run anyway*). Keep the black window open while you play.
 2. On the start page click **Install** next to your game (telemetry plugin). On first game launch accept the **advanced SDK** prompt.
+   *Game not found?* Click **Choose folder** and pick the game folder (the one containing `bin`). Or copy
+   [scs-telemetry.dll](https://github.com/GarazKuby87/garazkuby-truck-panel/raw/main/app/wtyczka/scs-telemetry.dll)
+   by hand into `bin\win_x64\plugins` inside the game folder (create `plugins` if it is missing).
 3. Click **Add rule** for the Windows Firewall and confirm the Windows prompt.
 4. Scan the **QR code** with a phone on the same Wi-Fi. Switch the panel to **EN** at the top.
 5. Start the game. Buttons work while the game window is active.
@@ -150,5 +200,11 @@ cab switches (lights, indicators, hazards, ignition, engine, engine brake, cruis
 Bind once in *Options → Controls*: Electricity/ignition `\` (key above Enter), Engine brake toggle `J`, Cycle cameras `9`,
 Cruise control resume `/`, Radio `F8`. Parking brake (`Space`) and trailer attach/detach (`T`) use the game's default keys and need a short **hold** (about half a second) so a stray tap does nothing. Using a wheel or button box? Add the keyboard key in the second (alternative) slot,
 the game often removes it when you bind a wheel button.
+
+**Choose your buttons:** tap the **gear ⚙** at the bottom of the panel. Lights, indicators, hazards, beacon, ignition and engine
+are always shown; everything else can be hidden or added: suspension (front/rear up/down, reset), windows (left/right up/down),
+lift axle `U`, diff lock `V`, horn `H`, air horn `N`, retarder `;` `'`, cruise speed `.` `,`. Suspension and windows have no default
+keys, bind them once: front suspension up/down `Num 1`/`End`, rear up/down `Insert`/`Num 2`, suspension reset `-`,
+left window open/close `Num 0`/`Num 3`, right window open/close `F1`/`Num +` (chosen so they do not clash with ReShade or MotionCab/SPF). The choice is saved on the phone, separately for ETS 2 and ATS.
 
 Not affiliated with SCS Software. License: GPL-3.0.

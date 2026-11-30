@@ -41,9 +41,37 @@
   button.akcja { font: 700 15px var(--font); letter-spacing: 1px; text-transform: uppercase; color: #111; background: var(--akcent);
                  border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
   button.akcja:disabled { opacity: .5; cursor: default; }
+  .sciezka { color: var(--tekst-szary); font-size: 13px; word-break: break-all; }
+  .wiersz .akcja + .akcja, .wiersz .znacznik + .akcja { margin-left: 6px; }
   .komunikat { color: var(--zolty); font-size: 15px; min-height: 1.4em; margin-top: 6px; }
   .stopka { margin-top: 22px; color: var(--tekst-szary); font-size: 14px; }
   a { color: var(--akcent); }
+  .uklad { grid-template-columns: 1fr 320px; }
+  .uklad > .qr { order: 2; align-self: start; position: sticky; top: 16px; }
+  @media (max-width: 760px) { .uklad > .qr { order: 0; position: static; } }
+  .krok { display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; padding: 16px 18px; margin-bottom: 12px;
+          background: var(--plyta); border: 1px solid var(--rama); border-left: 4px solid var(--rama-jasna); border-radius: 12px; }
+  .krok.teraz { border-color: var(--akcent); border-left-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent), 0 0 22px rgba(208,116,47,.18); }
+  .krok.zrobione { border-left-color: var(--zielony); }
+  .krok .nr { grid-row: 1 / 4; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+              font: 800 20px var(--liczby); background: #2a2a2a; color: var(--tekst-szary); }
+  .krok.teraz .nr { background: var(--akcent); color: #111; }
+  .krok.zrobione .nr { background: color-mix(in srgb, var(--zielony) 22%, transparent); color: var(--zielony); }
+  .krok h3 { margin: 6px 0 0; font: 700 21px var(--font); letter-spacing: .3px; }
+  .krok .opis { color: var(--tekst-szary); font-size: 16px; }
+  .krok .opis b { color: var(--tekst); }
+  .krok .tresc { min-width: 0; }
+  .krok .wiersz:first-of-type { border-top: 1px solid var(--rama); margin-top: 8px; }
+  .teraz-napis { display: inline-block; margin-left: 8px; font: 700 12px var(--font); letter-spacing: 1.5px; text-transform: uppercase;
+                 color: #111; background: var(--akcent); border-radius: 5px; padding: 2px 7px; vertical-align: 3px; }
+  details { background: var(--plyta); border: 1px solid var(--rama); border-radius: 12px; padding: 12px 18px; margin-bottom: 12px; }
+  summary { cursor: pointer; font: 700 18px var(--font); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+  td, th { text-align: left; padding: 7px 8px 7px 0; border-top: 1px solid var(--rama); vertical-align: top; }
+  th { font: 600 12px var(--font); letter-spacing: 2px; text-transform: uppercase; color: var(--tekst-szary); }
+  kbd { font: 700 14px var(--liczby); background: #2a2a2a; border: 1px solid var(--rama-jasna); border-bottom-width: 3px;
+        border-radius: 5px; padding: 1px 7px; white-space: nowrap; }
+  .faq dt { font-weight: 700; margin-top: 10px; } .faq dd { margin: 2px 0 0; color: var(--tekst-szary); font-size: 16px; }
 </style>
 </head>
 <body>
@@ -53,28 +81,33 @@
     <h1>Truck Panel<span>ETS 2 · ATS</span></h1>
     <div class="wybor" id="jezyki"><button data-j="pl">PL</button><button data-j="en">EN</button></div>
   </header>
+  <p class="male" data-t="wstep" style="margin:-10px 0 18px"></p>
   <div class="uklad">
+    <div>
+      <div class="krok" id="krok1"><div class="nr">1</div><h3 data-t="k1"></h3>
+        <div class="tresc"><div class="opis" data-h="k1_opis"></div><div id="gry"></div></div></div>
+      <div class="krok" id="krok2"><div class="nr">2</div><h3 data-t="k2"></h3>
+        <div class="tresc"><div class="opis" data-h="k2_opis"></div><div id="wtyczki"></div></div></div>
+      <div class="krok" id="krok3"><div class="nr">3</div><h3 data-t="k3"></h3>
+        <div class="tresc"><div class="opis" data-h="k3_opis"></div>
+          <div class="wiersz"><div class="nazwa"><b data-t="zapora"></b></div><span id="zapora"></span></div></div></div>
+      <div class="krok" id="krok4"><div class="nr">4</div><h3 data-t="k4"></h3>
+        <div class="tresc"><div class="opis" data-h="k4_opis"></div></div></div>
+      <div class="krok" id="krok5"><div class="nr">5</div><h3 data-t="k5"></h3>
+        <div class="tresc"><div class="opis" data-h="k5_opis"></div>
+          <div class="wiersz"><div class="nazwa"><b data-t="gra_status"></b></div><span id="gra-status"></span></div></div></div>
+      <div class="komunikat" id="komunikat"></div>
+      <details><summary data-t="klawisze"></summary><div class="opis male" data-h="klawisze_opis" style="margin-top:8px"></div>
+        <table id="tabela"></table></details>
+      <details><summary data-t="problemy"></summary><dl class="faq" id="faq"></dl><div class="male" id="reczna"></div></details>
+    </div>
     <div class="kafel qr">
       <h2 data-t="zeskanuj"></h2>
       <div id="qr"></div>
       <div class="adres" id="adres">…</div>
+      <div class="male" id="inne-adresy"></div>
       <p class="male" data-t="ta_sama_siec"></p>
       <p class="male"><span data-t="usb"></span> <b>http://localhost:<span id="port"></span></b></p>
-    </div>
-    <div>
-      <div class="kafel">
-        <h2 data-t="przygotowanie"></h2>
-        <div id="gry"></div>
-        <div class="wiersz">
-          <div class="nazwa"><b data-t="zapora"></b><div class="male" data-t="zapora_opis"></div></div>
-          <span id="zapora"></span>
-        </div>
-        <div class="komunikat" id="komunikat"></div>
-      </div>
-      <div class="kafel" style="margin-top:16px">
-        <h2 data-t="jak"></h2>
-        <ol id="kroki"></ol>
-      </div>
     </div>
   </div>
   <p class="stopka"><span id="wersja"></span> · Garaż Kuby</p>
@@ -83,52 +116,131 @@
 <script>
 const TEKSTY = {
   pl: {
-    zeskanuj: "Zeskanuj telefonem", ta_sama_siec: "Telefon lub tablet musi być w tej samej sieci Wi-Fi co komputer.",
-    usb: "Po kablu USB (debugowanie USB włączone):", przygotowanie: "Przygotowanie", zapora: "Zapora Windows",
-    zapora_opis: "Wpuszcza telefon z sieci domowej. Bez tego Windows często blokuje połączenie.",
-    jest: "gotowe", brak: "brak", dodaj: "Dodaj regułę", zainstaluj: "Zainstaluj", nie_ma_gry: "nie znaleziono", wtyczka: "wtyczka telemetrii",
-    jak: "Jak zacząć", wersja: "wersja", uac: "Potwierdź okienko Windows (Tak). Stan odświeży się za chwilę.",
-    kroki: ["Zainstaluj wtyczkę telemetrii w grze (przycisk obok). Przy pierwszym starcie gra zapyta o zaawansowane SDK: wybierz OK.",
-            "Dodaj regułę zapory, jeśli telefon ma łączyć się przez Wi-Fi.",
-            "Zeskanuj kod QR. W przeglądarce telefonu dodaj stronę do ekranu głównego, wtedy otwiera się jak aplikacja.",
-            "Uruchom grę. Panel sam przełączy się na ETS 2 albo ATS.",
-            "Przyciski działają, gdy okno gry jest aktywne na komputerze."],
+    wstep: "Zrób kroki po kolei. Pomarańczowa ramka pokazuje, co teraz. Zielony numer = zrobione. To okno i czarne okienko programu zostaw otwarte, dopóki grasz.",
+    zeskanuj: "Krok 4: zeskanuj telefonem", ta_sama_siec: "Telefon lub tablet musi być w tej samej sieci Wi-Fi co komputer (nie na danych komórkowych).",
+    usb: "Po kablu USB (debugowanie USB włączone):", zapora: "Reguła zapory Windows",
+    jest: "gotowe", dodaj: "Dodaj regułę", zainstaluj: "Zainstaluj", nie_ma_gry: "nie znaleziono", wtyczka: "wtyczka telemetrii",
+    wskaz: "Wskaż folder", zmien: "zmień folder", znaleziona: "znaleziona", teraz: "teraz",
+    wskaz_info: "Otworzyło się okienko Windows (może być pod tym oknem, sprawdź pasek zadań). Wybierz folder gry, ten w którym jest folder bin.",
+    reczna: "Dalej nie działa? Wtyczkę można też wgrać ręcznie:", reczna_link: "instrukcja",
+    blokuje: "Windows blokuje program", napraw: "Napraw",
+    inne: "Telefon nie łączy się z tym adresem? Ten komputer ma też:",
+    wersja: "wersja", uac: "Windows zapyta „Czy zezwolić…”: kliknij Tak. Stan odświeży się za kilka sekund.",
+    k1: "Gra", k1_opis: "Panel sam szuka ETS 2 i ATS (Steam, inne sklepy, wszystkie dyski). Wystarczy jedna z gier. <b>Nie znalazł?</b> Kliknij <b>Wskaż folder</b> albo po prostu uruchom grę na chwilę: panel odczyta, skąd się włączyła.",
+    k2: "Wtyczka do gry", k2_opis: "Dzięki niej panel widzi prędkość, paliwo, trasę i stan świateł. <b>Gra musi być wyłączona.</b> Kliknij <b>Zainstaluj</b> przy swojej grze.",
+    k3: "Zapora Windows", k3_opis: "Bez tego Windows zwykle blokuje telefon. Kliknij <b>Dodaj regułę</b>, potem w okienku Windows <b>Tak</b>. Reguła wpuszcza tylko urządzenia z Twojej sieci domowej.",
+    k4: "Telefon albo tablet", k4_opis: "Zeskanuj kod QR aparatem telefonu (kod jest obok) i otwórz link. Wskazówka: w menu przeglądarki wybierz <b>Dodaj do ekranu głównego</b>, wtedy panel otwiera się jak aplikacja, na pełnym ekranie.",
+    k5: "Graj", k5_opis: "Uruchom grę. Za <b>pierwszym</b> razem gra pokaże okienko o zaawansowanym SDK: kliknij <b>OK</b> (to nasza wtyczka). Panel sam przełączy się na ETS 2 albo ATS. Przyciski działają, gdy <b>okno gry jest aktywne</b> (kliknij w grę).",
+    gra_status: "Gra", dziala: "działa", czekam: "czekam na grę",
+    klawisze: "Jednorazowo: przypisz kilka klawiszy w grze",
+    klawisze_opis: "Większość przycisków używa domyślnych klawiszy gry. Tych kilku akcji gra domyślnie nie ma: w grze wejdź w <b>Opcje → Sterowanie</b>, znajdź akcję i przypisz klawisz. Zawieszenie i szyby tylko, jeśli włączysz je w panelu kołem zębatym ⚙.",
+    tabela: [["Przycisk w panelu", "Akcja w grze", "Klawisz"],
+             ["Zapłon", "Elektryka / zapłon", "<kbd>\\</kbd> (nad Enterem)"], ["Hamulec silnikowy", "Hamulec silnikowy: przełącz", "<kbd>J</kbd>"],
+             ["Kamera", "Przełączanie kamer", "<kbd>9</kbd>"], ["Wznów", "Tempomat: wznów", "<kbd>/</kbd>"], ["Radio", "Radio", "<kbd>F8</kbd>"],
+             ["Zawieszenie przód ▲ ▼", "Zawieszenie przednie w górę / w dół", "<kbd>Num 1</kbd> <kbd>End</kbd>"],
+             ["Zawieszenie tył ▲ ▼", "Zawieszenie tylne w górę / w dół", "<kbd>Insert</kbd> <kbd>Num 2</kbd>"],
+             ["Zawieszenie reset", "Zawieszenie: reset", "<kbd>-</kbd>"],
+             ["Szyba lewa ▼ ▲", "Lewe okno: otwórz / zamknij", "<kbd>Num 0</kbd> <kbd>Num 3</kbd>"],
+             ["Szyba prawa ▼ ▲", "Prawe okno: otwórz / zamknij", "<kbd>F1</kbd> <kbd>Num +</kbd>"]],
+    problemy: "Coś nie działa?",
+    faq: [["Strona na telefonie ładuje się i kończy „przekroczeniem czasu”", "Telefon nie dociera do komputera. Po kolei: 1) przy zaporze ma być „gotowe”; jeśli jest „Windows blokuje program”, kliknij Napraw. 2) Masz antywirusa z własną zaporą (ESET, Norton, Bitdefender, Kaspersky, Avast, AVG)? Zezwól w nim na TruckPanel.exe albo port z adresu. 3) Wyłącz VPN na komputerze i telefonie. 4) Spróbuj innego adresu spod kodu QR. 5) Telefon nie może być w sieci gościnnej; niektóre routery mają też „izolację klientów” (AP isolation), trzeba ją wyłączyć. Test: otwórz adres spod kodu QR w przeglądarce na tym komputerze, jeśli działa tutaj, a na telefonie nie, to winna jest sieć albo zapora."],
+          ["Telefon nie otwiera panelu", "Sprawdź, czy telefon jest w tym samym Wi-Fi i czy reguła zapory ma status „gotowe”. Sieć gościnna w routerze często blokuje połączenia między urządzeniami."],
+          ["Gra „nie znaleziono”", "Kliknij Wskaż folder i wybierz folder gry (ten z folderem bin). Albo uruchom grę: panel znajdzie ją sam w kilka sekund."],
+          ["Zainstaluj pokazuje błąd", "Zamknij grę. Jeśli dalej błąd zapisu: zamknij program i uruchom TruckPanel.exe prawym przyciskiem, Uruchom jako administrator. Może to też blokować antywirus."],
+          ["Panel się otwiera, ale nie ma danych z gry", "Wtyczka niezainstalowana albo w grze nie kliknięto OK przy pytaniu o SDK. Zainstaluj wtyczkę i uruchom grę ponownie."],
+          ["Przyciski nic nie robią", "Kliknij w okno gry, żeby było aktywne. Sprawdź klawisze z tabeli wyżej."],
+          ["Działa wszystko poza jednym przyciskiem", "Masz tę akcję na kierownicy i gra skasowała klawisz z klawiatury. W Opcje → Sterowanie dopisz klawisz w drugim polu."]],
   },
   en: {
-    zeskanuj: "Scan with your phone", ta_sama_siec: "Your phone or tablet must be on the same Wi-Fi network as this PC.",
-    usb: "Over USB (USB debugging enabled):", przygotowanie: "Setup", zapora: "Windows Firewall",
-    zapora_opis: "Lets your phone in from the home network. Without it Windows often blocks the connection.",
-    jest: "ready", brak: "missing", dodaj: "Add rule", zainstaluj: "Install", nie_ma_gry: "not found", wtyczka: "telemetry plugin",
-    jak: "Getting started", wersja: "version", uac: "Confirm the Windows prompt (Yes). Status will refresh in a moment.",
-    kroki: ["Install the telemetry plugin for your game (button on the left). On first launch the game asks about the advanced SDK: choose OK.",
-            "Add the firewall rule if your phone connects over Wi-Fi.",
-            "Scan the QR code. In your phone's browser add the page to the home screen so it opens like an app.",
-            "Start the game. The panel switches to ETS 2 or ATS by itself.",
-            "Buttons work while the game window is active on the PC."],
+    wstep: "Go through the steps in order. The orange frame shows what to do now, a green number means done. Keep this page and the black program window open while you play.",
+    zeskanuj: "Step 4: scan with your phone", ta_sama_siec: "Your phone or tablet must be on the same Wi-Fi as this PC (not on mobile data).",
+    usb: "Over USB (USB debugging enabled):", zapora: "Windows Firewall rule",
+    jest: "ready", dodaj: "Add rule", zainstaluj: "Install", nie_ma_gry: "not found", wtyczka: "telemetry plugin",
+    wskaz: "Choose folder", zmien: "change folder", znaleziona: "found", teraz: "now",
+    wskaz_info: "A Windows dialog opened (it may be behind this window, check the taskbar). Pick the game folder, the one that contains the bin folder.",
+    reczna: "Still stuck? You can also copy the plugin by hand:", reczna_link: "how to",
+    blokuje: "Windows blocks the program", napraw: "Fix",
+    inne: "Phone can't reach this address? This PC also has:",
+    wersja: "version", uac: "Windows will ask “Do you want to allow…”: click Yes. Status refreshes in a few seconds.",
+    k1: "Game", k1_opis: "The panel looks for ETS 2 and ATS by itself (Steam, other stores, all drives). One of the games is enough. <b>Not found?</b> Click <b>Choose folder</b> or simply start the game for a moment: the panel reads where it runs from.",
+    k2: "Game plugin", k2_opis: "It lets the panel see speed, fuel, route and lights. <b>The game must be closed.</b> Click <b>Install</b> next to your game.",
+    k3: "Windows Firewall", k3_opis: "Without it Windows usually blocks your phone. Click <b>Add rule</b>, then <b>Yes</b> in the Windows prompt. The rule only lets in devices from your home network.",
+    k4: "Phone or tablet", k4_opis: "Scan the QR code (next to this) with your phone camera and open the link. Tip: in the browser menu choose <b>Add to Home screen</b>, so the panel opens like an app, full screen.",
+    k5: "Play", k5_opis: "Start the game. The <b>first</b> time it shows a prompt about the advanced SDK: click <b>OK</b> (that's our plugin). The panel switches to ETS 2 or ATS by itself. Buttons work while the <b>game window is active</b> (click the game).",
+    gra_status: "Game", dziala: "running", czekam: "waiting for the game",
+    klawisze: "One time: bind a few keys in the game",
+    klawisze_opis: "Most buttons use the game's default keys. These few actions have no default key: in the game open <b>Options → Controls</b>, find the action and bind the key. Suspension and windows only if you turn them on in the panel with the gear ⚙.",
+    tabela: [["Panel button", "Game action", "Key"],
+             ["Ignition", "Electricity / ignition", "<kbd>\\</kbd> (above Enter)"], ["Engine brake", "Engine brake toggle", "<kbd>J</kbd>"],
+             ["Camera", "Cycle cameras", "<kbd>9</kbd>"], ["Resume", "Cruise control resume", "<kbd>/</kbd>"], ["Radio", "Radio", "<kbd>F8</kbd>"],
+             ["Suspension front ▲ ▼", "Front suspension up / down", "<kbd>Num 1</kbd> <kbd>End</kbd>"],
+             ["Suspension rear ▲ ▼", "Rear suspension up / down", "<kbd>Insert</kbd> <kbd>Num 2</kbd>"],
+             ["Suspension reset", "Suspension reset", "<kbd>-</kbd>"],
+             ["Left window ▼ ▲", "Left window open / close", "<kbd>Num 0</kbd> <kbd>Num 3</kbd>"],
+             ["Right window ▼ ▲", "Right window open / close", "<kbd>F1</kbd> <kbd>Num +</kbd>"]],
+    problemy: "Something not working?",
+    faq: [["The page on the phone loads and ends with “timed out”", "The phone can't reach the PC. In order: 1) the firewall row must say “ready”; if it says “Windows blocks the program”, click Fix. 2) Antivirus with its own firewall (ESET, Norton, Bitdefender, Kaspersky, Avast, AVG)? Allow TruckPanel.exe or the port in it. 3) Turn off VPN on the PC and the phone. 4) Try another address listed under the QR code. 5) The phone must not be on a guest network; some routers also have “client/AP isolation”, turn it off. Test: open the QR address in a browser on this PC. If it works here but not on the phone, the network or a firewall is to blame."],
+          ["The phone can't open the panel", "Check the phone is on the same Wi-Fi and the firewall rule says “ready”. Guest networks often block devices from talking to each other."],
+          ["Game “not found”", "Click Choose folder and pick the game folder (the one with bin). Or start the game: the panel finds it within seconds."],
+          ["Install shows an error", "Close the game. If it still fails to write: close the program and run TruckPanel.exe with right click, Run as administrator. An antivirus can block it too."],
+          ["Panel opens but shows no game data", "Plugin not installed, or OK was not clicked at the SDK prompt. Install the plugin and restart the game."],
+          ["Buttons do nothing", "Click the game window so it is active. Check the keys in the table above."],
+          ["Everything works except one button", "That action is bound to your wheel and the game removed the keyboard key. In Options → Controls add the key in the second slot."]],
   },
 };
 let jezyk = (() => { try { return localStorage.getItem("jezyk"); } catch (e) { return null; } })() || ((navigator.language || "").startsWith("pl") ? "pl" : "en");
 const t = (k) => TEKSTY[jezyk][k];
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const INSTRUKCJA = "https://github.com/GarazKuby87/garazkuby-truck-panel#instalacja-wtyczki-bez-programu";
 let info = null;
 
 function rysuj() {
   document.documentElement.lang = jezyk;
   for (const b of $("jezyki").children) b.classList.toggle("aktywna", b.dataset.j === jezyk);
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
-  $("kroki").innerHTML = t("kroki").map(k => `<li>${k}</li>`).join("");
+  for (const el of document.querySelectorAll("[data-h]")) el.innerHTML = t(el.dataset.h);
+  const tab = t("tabela");
+  $("tabela").innerHTML = `<tr>${tab[0].map(x => `<th>${x}</th>`).join("")}</tr>` + tab.slice(1).map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("");
+  $("faq").innerHTML = t("faq").map(([p, o]) => `<dt>${p}</dt><dd>${o}</dd>`).join("");
+  $("reczna").innerHTML = `${t("reczna")} <a href="${INSTRUKCJA}" target="_blank" rel="noopener">${t("reczna_link")}</a>`;
   if (!info) return;
   $("adres").textContent = info.adres; $("port").textContent = info.port; $("wersja").textContent = `${t("wersja")} ${info.wersja}`;
   const qr = qrcode(0, "M"); qr.addData(info.adres); qr.make();
   $("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-  $("gry").innerHTML = Object.entries(info.gry).map(([k, g]) => `
+  const gry = Object.entries(info.gry);
+  // krok 1: gdzie są gry
+  $("gry").innerHTML = gry.map(([k, g]) => `
+    <div class="wiersz"><div class="nazwa"><b>${g.nazwa}</b>
+      ${g.katalog ? `<div class="sciezka">${esc(g.katalog)} · <a href="#" data-wskaz="${k}">${t("zmien")}</a></div>` : ""}</div>
+    ${g.katalog ? `<span class="znacznik ok">${t("znaleziona")}</span>`
+      : `<span class="znacznik szare">${t("nie_ma_gry")}</span><button class="akcja" data-wskaz="${k}">${t("wskaz")}</button>`}</div>`).join("");
+  // krok 2: wtyczka tylko dla znalezionych gier
+  const znalezione = gry.filter(([, g]) => g.katalog);
+  $("wtyczki").innerHTML = znalezione.map(([k, g]) => `
     <div class="wiersz"><div class="nazwa"><b>${g.nazwa}</b><div class="male">${t("wtyczka")}</div></div>
-    ${!g.katalog ? `<span class="znacznik szare">${t("nie_ma_gry")}</span>`
-      : g.wtyczka ? `<span class="znacznik ok">${t("jest")}</span>`
-      : `<button class="akcja" data-gra="${k}">${t("zainstaluj")}</button>`}</div>`).join("");
-  for (const b of $("gry").querySelectorAll("button[data-gra]")) b.onclick = () => wtyczka(b.dataset.gra, b);
-  $("zapora").innerHTML = info.zapora ? `<span class="znacznik ok">${t("jest")}</span>` : `<button class="akcja" id="zapora-btn">${t("dodaj")}</button>`;
-  if (!info.zapora) $("zapora-btn").onclick = zapora;
+    ${g.wtyczka ? `<span class="znacznik ok">${t("jest")}</span>` : `<button class="akcja" data-gra="${k}">${t("zainstaluj")}</button>`}</div>`).join("");
+  for (const b of document.querySelectorAll("button[data-gra]")) b.onclick = () => wtyczka(b.dataset.gra, b);
+  for (const b of document.querySelectorAll("[data-wskaz]")) b.onclick = (e) => { e.preventDefault(); wskaz(b.dataset.wskaz, b); };
+  const zaporaOk = info.zapora && !info.blokada;
+  $("zapora").innerHTML = zaporaOk ? `<span class="znacznik ok">${t("jest")}</span>`
+    : info.blokada ? `<span class="znacznik zle">${t("blokuje")}</span><button class="akcja" id="zapora-btn">${t("napraw")}</button>`
+    : `<button class="akcja" id="zapora-btn">${t("dodaj")}</button>`;
+  if (!zaporaOk) $("zapora-btn").onclick = zapora;
+  const inne = (info.adresy || []).filter(a => a !== info.adres);
+  $("inne-adresy").innerHTML = inne.length ? `${t("inne")}<br>${inne.map(a => `<b>${esc(a)}</b>`).join("<br>")}` : "";
+  const gra = info.gra && info.gry[info.gra];
+  $("gra-status").innerHTML = gra ? `<span class="znacznik ok">${gra.nazwa}: ${t("dziala")}</span>` : `<span class="znacznik szare">${t("czekam")}</span>`;
+  // zielone = zrobione, pomarańczowa ramka = pierwszy niezrobiony krok (telefonu nie da się sprawdzić, więc krok 4 nigdy nie jest "zrobiony")
+  const zrobione = [znalezione.length > 0, znalezione.length > 0 && znalezione.every(([, g]) => g.wtyczka), zaporaOk, false, !!gra];
+  const teraz = zrobione.slice(0, 4).indexOf(false);
+  zrobione.forEach((z, i) => {
+    const el = $(`krok${i + 1}`);
+    el.classList.toggle("zrobione", z); el.classList.toggle("teraz", i === teraz);
+    el.querySelector(".nr").textContent = z ? "✓" : i + 1;
+    const h = el.querySelector("h3");
+    h.innerHTML = t(`k${i + 1}`) + (i === teraz ? `<span class="teraz-napis">${t("teraz")}</span>` : "");
+  });
 }
 
 async function odswiez() { try { info = await (await fetch("/info")).json(); } catch (e) {} rysuj(); }
@@ -136,6 +248,13 @@ async function wtyczka(gra, btn) {
   btn.disabled = true;
   const r = await (await fetch("/wtyczka", { method: "POST", body: JSON.stringify({ gra }) })).json();
   $("komunikat").textContent = r.ok ? "" : r.blad;
+  odswiez();
+}
+async function wskaz(gra, btn) {
+  btn.style.pointerEvents = "none";
+  $("komunikat").textContent = t("wskaz_info");
+  const r = await (await fetch("/wskaz", { method: "POST", body: JSON.stringify({ gra }) })).json();
+  $("komunikat").textContent = r.ok ? "" : (r.blad || "");
   odswiez();
 }
 async function zapora() {

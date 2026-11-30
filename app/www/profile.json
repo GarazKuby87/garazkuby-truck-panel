@@ -1,5 +1,5 @@
 {
- "_info": "Klawisze = nazwy z KLAWISZE w serwer.py. Kombinacje jako lista, np. [\"ctrl\", \"insert\"]. typ: przelacznik (stan wl/wyl), cykl (kolejne stany), chwila (jedno klikniecie), trzymaj (wcisniety, dopoki trzymasz palec). ikona: nazwa z IKONY w panel.html. telemetria: stan brany z gry (wtyczka scs-telemetry.dll), klucz z POLA_ETS2 w serwer.py. Pola *_en = wersja angielska. maly: true = mały przycisk; kolejne małe dzielą jedną komórkę siatki. przytrzymaj: ms = akcja dopiero po przytrzymaniu (zabezpieczenie przed przypadkowym puknięciem).",
+ "_info": "Klawisze = nazwy z KLAWISZE w serwer.py. Kombinacje jako lista, np. [\"ctrl\", \"insert\"]. typ: przelacznik (stan wl/wyl), cykl (kolejne stany), chwila (jedno klikniecie), trzymaj (wcisniety, dopoki trzymasz palec). ikona: nazwa z IKONY w panel.html. telemetria: stan brany z gry (wtyczka scs-telemetry.dll), klucz z POLA_ETS2 w serwer.py. Pola *_en = wersja angielska. maly: true = mały przycisk; kolejne małe dzielą jedną komórkę siatki. przytrzymaj: ms = akcja dopiero po przytrzymaniu (zabezpieczenie przed przypadkowym puknięciem). staly: true = przycisk zawsze na panelu (nie da się go ukryć). Pozostałe można włączać i wyłączać kołem zębatym w panelu; domyslnie: false = na start ukryty. przypisz: true = akcja nie ma domyślnego klawisza w grze, trzeba go przypisać w Opcje -> Sterowanie. komorka: nazwa = małe przyciski z tą samą nazwą dzielą jedną komórkę. akcja_gry = nazwa akcji w Opcje -> Sterowanie (podpowiedź w menu).",
  "ets2": {
   "nazwa": "Euro Truck Simulator 2",
   "skrot": "ETS 2",
@@ -26,7 +26,8 @@
        "OFF",
        "PARKING",
        "LOW BEAM"
-      ]
+      ],
+      "staly": true
      },
      {
       "id": "drogowe",
@@ -38,7 +39,8 @@
        "k"
       ],
       "kolor": "niebieski",
-      "etykieta_en": "High beam"
+      "etykieta_en": "High beam",
+      "staly": true
      },
      {
       "id": "awaryjne",
@@ -51,7 +53,8 @@
       ],
       "kolor": "czerwony",
       "migaj": true,
-      "etykieta_en": "Hazards"
+      "etykieta_en": "Hazards",
+      "staly": true
      },
      {
       "id": "kogut",
@@ -64,7 +67,8 @@
       ],
       "kolor": "zolty",
       "migaj": true,
-      "etykieta_en": "Beacon"
+      "etykieta_en": "Beacon",
+      "staly": true
      },
      {
       "id": "lewy",
@@ -78,7 +82,8 @@
       "kolor": "pomaranczowy",
       "migaj": true,
       "grupa": "kier",
-      "etykieta_en": "Left"
+      "etykieta_en": "Left",
+      "staly": true
      },
      {
       "id": "prawy",
@@ -92,7 +97,8 @@
       "kolor": "pomaranczowy",
       "migaj": true,
       "grupa": "kier",
-      "etykieta_en": "Right"
+      "etykieta_en": "Right",
+      "staly": true
      }
     ],
     "tytul_en": "Lights"
@@ -110,7 +116,8 @@
        "backslash"
       ],
       "kolor": "pomaranczowy",
-      "etykieta_en": "Ignition"
+      "etykieta_en": "Ignition",
+      "staly": true
      },
      {
       "id": "silnik",
@@ -122,7 +129,8 @@
        "e"
       ],
       "kolor": "zielony",
-      "etykieta_en": "Engine"
+      "etykieta_en": "Engine",
+      "staly": true
      },
      {
       "id": "hamulec_silnikowy",
@@ -234,9 +242,265 @@
       ],
       "kolor": "zielony",
       "etykieta_en": "Radio"
+     },
+     {
+      "id": "tempomat_plus",
+      "ikona": "plus",
+      "etykieta": "Tempo +",
+      "etykieta_en": "Speed +",
+      "typ": "chwila",
+      "klawisz": [
+       "period"
+      ],
+      "maly": true,
+      "komorka": "tempo",
+      "domyslnie": false,
+      "akcja_gry": "Tempomat: zwiększ / Cruise control +"
+     },
+     {
+      "id": "tempomat_minus",
+      "ikona": "minus",
+      "etykieta": "Tempo −",
+      "etykieta_en": "Speed −",
+      "typ": "chwila",
+      "klawisz": [
+       "comma"
+      ],
+      "maly": true,
+      "komorka": "tempo",
+      "domyslnie": false,
+      "akcja_gry": "Tempomat: zmniejsz / Cruise control -"
      }
     ],
     "tytul_en": "Cruise & radio"
+   },
+   {
+    "tytul": "Zawieszenie",
+    "tytul_en": "Suspension",
+    "kolumny": 2,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "zaw_przod_gora",
+      "ikona": "gora",
+      "etykieta": "Przód",
+      "etykieta_en": "Front",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num1"
+      ],
+      "maly": true,
+      "komorka": "przod",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w górę / Front suspension up"
+     },
+     {
+      "id": "zaw_przod_dol",
+      "ikona": "dol",
+      "etykieta": "Przód",
+      "etykieta_en": "Front",
+      "typ": "trzymaj",
+      "klawisz": [
+       "end"
+      ],
+      "maly": true,
+      "komorka": "przod",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w dół / Front suspension down"
+     },
+     {
+      "id": "zaw_tyl_gora",
+      "ikona": "gora",
+      "etykieta": "Tył",
+      "etykieta_en": "Rear",
+      "typ": "trzymaj",
+      "klawisz": [
+       "insert"
+      ],
+      "maly": true,
+      "komorka": "tyl",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie tylne w górę / Rear suspension up"
+     },
+     {
+      "id": "zaw_tyl_dol",
+      "ikona": "dol",
+      "etykieta": "Tył",
+      "etykieta_en": "Rear",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num2"
+      ],
+      "maly": true,
+      "komorka": "tyl",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie tylne w dół / Rear suspension down"
+     },
+     {
+      "id": "zaw_reset",
+      "ikona": "reset",
+      "etykieta": "Reset",
+      "etykieta_en": "Reset",
+      "typ": "chwila",
+      "klawisz": [
+       "minus"
+      ],
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie: reset / Suspension reset"
+     }
+    ]
+   },
+   {
+    "tytul": "Szyby",
+    "tytul_en": "Windows",
+    "kolumny": 2,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "szyba_lewa_dol",
+      "ikona": "dol",
+      "etykieta": "Lewa",
+      "etykieta_en": "Left",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num0"
+      ],
+      "maly": true,
+      "komorka": "lewa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Lewe okno: otwórz / Left window open"
+     },
+     {
+      "id": "szyba_lewa_gora",
+      "ikona": "gora",
+      "etykieta": "Lewa",
+      "etykieta_en": "Left",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num3"
+      ],
+      "maly": true,
+      "komorka": "lewa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Lewe okno: zamknij / Left window close"
+     },
+     {
+      "id": "szyba_prawa_dol",
+      "ikona": "dol",
+      "etykieta": "Prawa",
+      "etykieta_en": "Right",
+      "typ": "trzymaj",
+      "klawisz": [
+       "f1"
+      ],
+      "maly": true,
+      "komorka": "prawa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Prawe okno: otwórz / Right window open"
+     },
+     {
+      "id": "szyba_prawa_gora",
+      "ikona": "gora",
+      "etykieta": "Prawa",
+      "etykieta_en": "Right",
+      "typ": "trzymaj",
+      "klawisz": [
+       "numplus"
+      ],
+      "maly": true,
+      "komorka": "prawa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Prawe okno: zamknij / Right window close"
+     }
+    ]
+   },
+   {
+    "tytul": "Dodatki",
+    "tytul_en": "Extras",
+    "kolumny": 2,
+    "przyciski": [
+     {
+      "id": "os",
+      "ikona": "os",
+      "etykieta": "Oś",
+      "etykieta_en": "Lift axle",
+      "typ": "chwila",
+      "klawisz": [
+       "u"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Podnieś/opuść oś / Lift axle"
+     },
+     {
+      "id": "blokada",
+      "ikona": "blokada",
+      "etykieta": "Blokada mostu",
+      "etykieta_en": "Diff lock",
+      "typ": "chwila",
+      "klawisz": [
+       "v"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Blokada mechanizmu różnicowego / Differential lock"
+     },
+     {
+      "id": "klakson",
+      "ikona": "klakson",
+      "etykieta": "Klakson",
+      "etykieta_en": "Horn",
+      "typ": "trzymaj",
+      "klawisz": [
+       "h"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Klakson / Horn"
+     },
+     {
+      "id": "pneumatyczny",
+      "ikona": "klakson",
+      "etykieta": "Pneumatyczny",
+      "etykieta_en": "Air horn",
+      "typ": "trzymaj",
+      "klawisz": [
+       "n"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Klakson pneumatyczny / Air horn"
+     },
+     {
+      "id": "retarder_plus",
+      "ikona": "plus",
+      "etykieta": "Retarder +",
+      "etykieta_en": "Retarder +",
+      "typ": "chwila",
+      "klawisz": [
+       "semicolon"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Retarder: zwiększ / Retarder up"
+     },
+     {
+      "id": "retarder_minus",
+      "ikona": "minus",
+      "etykieta": "Retarder −",
+      "etykieta_en": "Retarder −",
+      "typ": "chwila",
+      "klawisz": [
+       "apostrophe"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Retarder: zmniejsz / Retarder down"
+     }
+    ]
    }
   ]
  },
@@ -266,7 +530,8 @@
        "OFF",
        "PARKING",
        "LOW BEAM"
-      ]
+      ],
+      "staly": true
      },
      {
       "id": "drogowe",
@@ -278,7 +543,8 @@
        "k"
       ],
       "kolor": "niebieski",
-      "etykieta_en": "High beam"
+      "etykieta_en": "High beam",
+      "staly": true
      },
      {
       "id": "awaryjne",
@@ -291,7 +557,8 @@
       ],
       "kolor": "czerwony",
       "migaj": true,
-      "etykieta_en": "Hazards"
+      "etykieta_en": "Hazards",
+      "staly": true
      },
      {
       "id": "kogut",
@@ -304,7 +571,8 @@
       ],
       "kolor": "zolty",
       "migaj": true,
-      "etykieta_en": "Beacon"
+      "etykieta_en": "Beacon",
+      "staly": true
      },
      {
       "id": "lewy",
@@ -318,7 +586,8 @@
       "kolor": "pomaranczowy",
       "migaj": true,
       "grupa": "kier",
-      "etykieta_en": "Left"
+      "etykieta_en": "Left",
+      "staly": true
      },
      {
       "id": "prawy",
@@ -332,7 +601,8 @@
       "kolor": "pomaranczowy",
       "migaj": true,
       "grupa": "kier",
-      "etykieta_en": "Right"
+      "etykieta_en": "Right",
+      "staly": true
      }
     ],
     "tytul_en": "Lights"
@@ -350,7 +620,8 @@
        "backslash"
       ],
       "kolor": "pomaranczowy",
-      "etykieta_en": "Ignition"
+      "etykieta_en": "Ignition",
+      "staly": true
      },
      {
       "id": "silnik",
@@ -362,7 +633,8 @@
        "e"
       ],
       "kolor": "zielony",
-      "etykieta_en": "Engine"
+      "etykieta_en": "Engine",
+      "staly": true
      },
      {
       "id": "hamulec_silnikowy",
@@ -474,9 +746,265 @@
       ],
       "kolor": "zielony",
       "etykieta_en": "Radio"
+     },
+     {
+      "id": "tempomat_plus",
+      "ikona": "plus",
+      "etykieta": "Tempo +",
+      "etykieta_en": "Speed +",
+      "typ": "chwila",
+      "klawisz": [
+       "period"
+      ],
+      "maly": true,
+      "komorka": "tempo",
+      "domyslnie": false,
+      "akcja_gry": "Tempomat: zwiększ / Cruise control +"
+     },
+     {
+      "id": "tempomat_minus",
+      "ikona": "minus",
+      "etykieta": "Tempo −",
+      "etykieta_en": "Speed −",
+      "typ": "chwila",
+      "klawisz": [
+       "comma"
+      ],
+      "maly": true,
+      "komorka": "tempo",
+      "domyslnie": false,
+      "akcja_gry": "Tempomat: zmniejsz / Cruise control -"
      }
     ],
     "tytul_en": "Cruise & radio"
+   },
+   {
+    "tytul": "Zawieszenie",
+    "tytul_en": "Suspension",
+    "kolumny": 2,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "zaw_przod_gora",
+      "ikona": "gora",
+      "etykieta": "Przód",
+      "etykieta_en": "Front",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num1"
+      ],
+      "maly": true,
+      "komorka": "przod",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w górę / Front suspension up"
+     },
+     {
+      "id": "zaw_przod_dol",
+      "ikona": "dol",
+      "etykieta": "Przód",
+      "etykieta_en": "Front",
+      "typ": "trzymaj",
+      "klawisz": [
+       "end"
+      ],
+      "maly": true,
+      "komorka": "przod",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w dół / Front suspension down"
+     },
+     {
+      "id": "zaw_tyl_gora",
+      "ikona": "gora",
+      "etykieta": "Tył",
+      "etykieta_en": "Rear",
+      "typ": "trzymaj",
+      "klawisz": [
+       "insert"
+      ],
+      "maly": true,
+      "komorka": "tyl",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie tylne w górę / Rear suspension up"
+     },
+     {
+      "id": "zaw_tyl_dol",
+      "ikona": "dol",
+      "etykieta": "Tył",
+      "etykieta_en": "Rear",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num2"
+      ],
+      "maly": true,
+      "komorka": "tyl",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie tylne w dół / Rear suspension down"
+     },
+     {
+      "id": "zaw_reset",
+      "ikona": "reset",
+      "etykieta": "Reset",
+      "etykieta_en": "Reset",
+      "typ": "chwila",
+      "klawisz": [
+       "minus"
+      ],
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie: reset / Suspension reset"
+     }
+    ]
+   },
+   {
+    "tytul": "Szyby",
+    "tytul_en": "Windows",
+    "kolumny": 2,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "szyba_lewa_dol",
+      "ikona": "dol",
+      "etykieta": "Lewa",
+      "etykieta_en": "Left",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num0"
+      ],
+      "maly": true,
+      "komorka": "lewa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Lewe okno: otwórz / Left window open"
+     },
+     {
+      "id": "szyba_lewa_gora",
+      "ikona": "gora",
+      "etykieta": "Lewa",
+      "etykieta_en": "Left",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num3"
+      ],
+      "maly": true,
+      "komorka": "lewa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Lewe okno: zamknij / Left window close"
+     },
+     {
+      "id": "szyba_prawa_dol",
+      "ikona": "dol",
+      "etykieta": "Prawa",
+      "etykieta_en": "Right",
+      "typ": "trzymaj",
+      "klawisz": [
+       "f1"
+      ],
+      "maly": true,
+      "komorka": "prawa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Prawe okno: otwórz / Right window open"
+     },
+     {
+      "id": "szyba_prawa_gora",
+      "ikona": "gora",
+      "etykieta": "Prawa",
+      "etykieta_en": "Right",
+      "typ": "trzymaj",
+      "klawisz": [
+       "numplus"
+      ],
+      "maly": true,
+      "komorka": "prawa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Prawe okno: zamknij / Right window close"
+     }
+    ]
+   },
+   {
+    "tytul": "Dodatki",
+    "tytul_en": "Extras",
+    "kolumny": 2,
+    "przyciski": [
+     {
+      "id": "os",
+      "ikona": "os",
+      "etykieta": "Oś",
+      "etykieta_en": "Lift axle",
+      "typ": "chwila",
+      "klawisz": [
+       "u"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Podnieś/opuść oś / Lift axle"
+     },
+     {
+      "id": "blokada",
+      "ikona": "blokada",
+      "etykieta": "Blokada mostu",
+      "etykieta_en": "Diff lock",
+      "typ": "chwila",
+      "klawisz": [
+       "v"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Blokada mechanizmu różnicowego / Differential lock"
+     },
+     {
+      "id": "klakson",
+      "ikona": "klakson",
+      "etykieta": "Klakson",
+      "etykieta_en": "Horn",
+      "typ": "trzymaj",
+      "klawisz": [
+       "h"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Klakson / Horn"
+     },
+     {
+      "id": "pneumatyczny",
+      "ikona": "klakson",
+      "etykieta": "Pneumatyczny",
+      "etykieta_en": "Air horn",
+      "typ": "trzymaj",
+      "klawisz": [
+       "n"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Klakson pneumatyczny / Air horn"
+     },
+     {
+      "id": "retarder_plus",
+      "ikona": "plus",
+      "etykieta": "Retarder +",
+      "etykieta_en": "Retarder +",
+      "typ": "chwila",
+      "klawisz": [
+       "semicolon"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Retarder: zwiększ / Retarder up"
+     },
+     {
+      "id": "retarder_minus",
+      "ikona": "minus",
+      "etykieta": "Retarder −",
+      "etykieta_en": "Retarder −",
+      "typ": "chwila",
+      "klawisz": [
+       "apostrophe"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Retarder: zmniejsz / Retarder down"
+     }
+    ]
    }
   ]
  }

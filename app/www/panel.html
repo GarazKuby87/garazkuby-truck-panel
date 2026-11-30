@@ -47,7 +47,7 @@
   .zegar:empty { display: none; }
   .miejsce { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; overflow: hidden; }
   .miejsce .flaga { font-size: 28px; line-height: 1; }
-  .miejsce b { font: 700 24px var(--liczby); letter-spacing: .5px; }
+  .miejsce b { font: 700 24px var(--liczby); letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis; }
   .miejsce span { font: 500 17px var(--font); color: var(--tekst-szary); overflow: hidden; text-overflow: ellipsis; }
   .prawa { display: flex; gap: 6px; margin-left: auto; flex: none; }
   .wybor { display: flex; border: 1px solid var(--rama-jasna); border-radius: 8px; overflow: hidden; }
@@ -95,6 +95,8 @@
   .opis { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.1; }
   .stan { font: 600 12px var(--font); letter-spacing: 2px; color: var(--tekst-ciemny); }
   .stan:empty { display: none; }
+  /* długie etykiety (np. HAMULEC SILNIKOWY) w dwóch liniach: mniejsze, żeby stan WŁ/WYŁ się nie ucinał */
+  .dlugi .opis > div:first-child { font-size: .84em; line-height: 1; }
   .ikona { width: 30px; height: 30px; flex: none; color: var(--tekst-szary);
            fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .ikona .pelna { fill: currentColor; stroke: none; }
@@ -119,6 +121,30 @@
   .mini .ikona { width: 21px; height: 21px; }
   .mini .opis > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mini .stan { font-size: 10px; letter-spacing: 1px; }
+  /* gęsto = dużo dodatków z koła zębatego: poziomo dwa rzędy sekcji, przyciski zajmują więcej wysokości */
+  .rzad-sekcji { flex: 1; display: flex; gap: 14px; min-height: 0; }
+  .rzad-sekcji section { flex: var(--kolumny); }
+  @media (orientation: landscape) { .gesto #przyciski { flex: 0 0 53%; flex-direction: column; gap: 8px; } .gesto main { gap: 10px; } }
+  .gesto .przycisk { gap: 8px; padding: 3px 10px; font-size: 16px; }
+  .gesto .ikona { width: 24px; height: 24px; }
+  .gesto section > h2 { margin-bottom: 4px; }
+  .gesto .siatka { gap: 7px; }
+  .gesto .mini { gap: 4px; }
+  .gesto .mini .przycisk { gap: 4px; padding: 2px 5px; }
+  .gesto .mini .ikona { width: 18px; height: 18px; }
+  .gesto .mini .stan { display: none; }
+  /* gęsto: kafle z danymi trochę ciaśniej, żeby nic się nie ucinało */
+  .gesto #klaster { gap: 8px; }
+  .gesto .kafel { padding: 6px 12px; }
+  .gesto .kafel .duza { font-size: clamp(24px, calc(var(--u, 1vmin) * 5.4), 58px); }
+  .gesto .kafel .male { font-size: clamp(12px, calc(var(--u, 1vmin) * 2.1), 17px); }
+  .gesto .pasek-wsk { margin: 4px 0 2px; height: 6px; }
+  .gesto .silnik-wartosci div { font-size: clamp(16px, calc(var(--u, 1vmin) * 3.1), 32px); }
+  .gesto .znak { width: clamp(36px, calc(var(--u, 1vmin) * 6.6), 64px); }
+  .gesto .gps .km { font-size: clamp(34px, calc(var(--u, 1vmin) * 8.4), 96px); }
+  .gesto .gps .cel { font-size: clamp(20px, calc(var(--u, 1vmin) * 3.8), 40px); }
+  .gesto .gps .wiersze { gap: 2px 12px; }
+  @media (orientation: portrait) { .gesto .przycisk:not(.cykl) .stan { display: none; } .gesto .przycisk { font-size: 15px; } }
   .kolor-czerwony { --k: var(--czerwony); } .kolor-niebieski { --k: var(--nieb); }
   .kolor-zolty { --k: var(--zolty); } .kolor-zielony { --k: var(--zielony); } .kolor-pomaranczowy { --k: var(--pomaranczowy); }
 
@@ -186,6 +212,40 @@
   footer button { font: 600 13px var(--font); letter-spacing: 1px; color: var(--tekst-szary); background: none;
                   border: 1px solid var(--rama-jasna); border-radius: 6px; padding: 6px 10px; text-transform: uppercase; }
   footer .odstep { margin-left: auto; }
+  footer .kolo { font-size: 17px; line-height: 1; padding: 4px 10px; color: var(--tekst); }
+
+  /* ---- koło zębate: wybór przycisków na panelu ---- */
+  #ustawienia { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
+                background: rgba(10,10,10,.96); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  #ustawienia.otwarte { display: flex; }
+  .ust-gora { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rama-jasna); }
+  .ust-gora b { font: 700 22px var(--liczby); letter-spacing: 1.5px; text-transform: uppercase; }
+  .ust-gora span { font: 500 14px var(--font); color: var(--tekst-szary); }
+  .ust-gora button, .ust-dol button { font: 700 15px var(--font); letter-spacing: 1px; text-transform: uppercase; height: 42px; padding: 0 16px;
+                    border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst); }
+  .ust-gora .gotowe { margin-left: auto; background: var(--akcent); border-color: var(--akcent); color: #111; }
+  .ust-lista { flex: 1; overflow-y: auto; padding: 10px 2px; -webkit-overflow-scrolling: touch; }
+  .ust-sekcja h2 { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; font: 600 13px var(--font);
+                   letter-spacing: 3px; text-transform: uppercase; color: var(--tekst-szary); }
+  .ust-sekcja h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--rama-jasna), transparent); }
+  .ust-sekcja h2 button { order: 2; font: 600 12px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--tekst-szary);
+                          background: none; border: 1px solid var(--rama-jasna); border-radius: 6px; padding: 4px 8px; }
+  .ust-siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .opcja { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; text-align: left; border-radius: 10px;
+           background: var(--plyta-2); border: 1px solid var(--rama-jasna); color: var(--tekst); font: 600 16px var(--font); }
+  .opcja .ikona { width: 24px; height: 24px; }
+  .opcja .opis small { font: 500 12px var(--font); color: var(--tekst-ciemny); letter-spacing: .5px; }
+  .opcja .opis small em { font-style: normal; color: var(--akcent); }
+  .opcja .ptaszek { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--rama-jasna);
+                    display: grid; place-items: center; font: 800 16px var(--font); color: transparent; }
+  .opcja.wybrana { border-color: var(--akcent); background: color-mix(in srgb, var(--akcent) 16%, var(--plyta-2)); }
+  .opcja.wybrana .ptaszek { background: var(--akcent); border-color: var(--akcent); color: #111; }
+  .opcja.wybrana .ikona { color: var(--tekst); }
+  .ust-stale { font: 500 14px var(--font); color: var(--tekst-szary); margin: 4px 0 2px; }
+  .ust-stale b { color: var(--tekst); font-weight: 600; }
+  .ust-dol { display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--rama-jasna);
+             font: 500 13px var(--font); color: var(--tekst-szary); }
+  .ust-dol button { margin-left: auto; height: 36px; font-size: 13px; color: var(--tekst-szary); }
 </style>
 <script>
   // Jeden współczynnik dla całego panelu: ekran wzorcowy 1100x600 (poziomo) albo 600x1000 (pionowo)
@@ -245,7 +305,14 @@
   <span class="autor">Garaż Kuby</span>
   <button id="pikanie" class="odstep"></button>
   <button id="zeruj"></button>
+  <button id="kolo" class="kolo">⚙</button>
 </footer>
+
+<div id="ustawienia">
+  <div class="ust-gora"><b id="ust-tytul"></b><span id="ust-gra"></span><button class="gotowe" id="ust-gotowe"></button></div>
+  <div class="ust-lista" id="ust-lista"></div>
+  <div class="ust-dol"><span id="ust-podpowiedz"></span><button id="ust-domyslne"></button></div>
+</div>
 
 <script>
 const TELEMETRIA_MS = 300;        // co tyle pytamy grę o stan
@@ -266,6 +333,9 @@ const TEKSTY = {
     bieg: "bieg", tempomat: "tempomat", zasieg: "zasięg", tankuj: "TANKUJ przed celem", dojedziesz: "dojedziesz",
     uszkodzenia: "uszkodzenia", trip_zeruj: "przytrzymaj = zeruj", z_ilu: "z", kolo: "k.", pelny: "Pełny ekran",
     dni: ["pon", "wt", "śr", "czw", "pt", "sob", "nd"], h: "h", min: "min", przytrzymaj: "PRZYTRZYMAJ", trzymaj: "TRZYMAJ",
+    ust_tytul: "Przyciski na panelu", gotowe: "Gotowe", domyslne: "Przywróć domyślne", zawsze: "Zawsze na panelu:",
+    wszystkie: "wszystkie", zadne: "żadne", klawisz: "klawisz", przypisz: "przypisz w grze", ustawienia: "Wybierz przyciski",
+    ust_podpowiedz: "„przypisz w grze” = ta akcja nie ma domyślnego klawisza, ustaw go raz w Opcje → Sterowanie.",
   },
   en: {
     predkosc: "Speed", paliwo: "Fuel", spalanie: "Avg. consumption", powietrze: "Air pressure", silnik: "Engine", przebieg: "Odometer",
@@ -276,6 +346,9 @@ const TEKSTY = {
     bieg: "gear", tempomat: "cruise", zasieg: "range", tankuj: "REFUEL before destination", dojedziesz: "you'll make it",
     uszkodzenia: "damage", trip_zeruj: "hold = reset", z_ilu: "of", kolo: "near", pelny: "Fullscreen",
     dni: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], h: "h", min: "min", przytrzymaj: "HOLD", trzymaj: "HOLD",
+    ust_tytul: "Panel buttons", gotowe: "Done", domyslne: "Restore defaults", zawsze: "Always on the panel:",
+    wszystkie: "all", zadne: "none", klawisz: "key", przypisz: "bind in game", ustawienia: "Choose buttons",
+    ust_podpowiedz: "“bind in game” = this action has no default key, set it once in Options → Controls.",
   },
 };
 let jezyk = new URLSearchParams(location.search).get("lang") || wczytaj("jezyk", (navigator.language || "en").startsWith("pl") ? "pl" : "en");
@@ -318,6 +391,12 @@ const IKONY = {
   radio: `<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-4.5"/><circle cx="15.5" cy="14" r="3"/><path d="M6 12.5h4M6 15.5h4"/>`,
   hamulec_silnikowy: `<path d="M4.8 6.3a9 9 0 0 0 0 11.4M19.2 6.3a9 9 0 0 1 0 11.4"/><rect x="6.5" y="7" width="11" height="10" rx="2"/><text x="12" y="14.6">EB</text>`,
   przyczepa: `<path d="M2.5 7h12v8h-12z"/><path d="M14.5 13h3.5l3-2.5"/><circle cx="6" cy="17" r="1.8"/><circle cx="10.5" cy="17" r="1.8"/>`,
+  gora: `<path d="M5 15l7-7 7 7"/><path d="M4 20h16"/>`,
+  dol: `<path d="M5 9l7 7 7-7"/><path d="M4 4h16"/>`,
+  reset: `<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v3.7h3.7"/>`,
+  os: `<path d="M3 17h18"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="11" r="2.5"/><path d="M17 7V3M14.5 5.5L17 3l2.5 2.5"/>`,
+  blokada: `<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><path d="M12 8v4"/>`,
+  klakson: `<path d="M3 10v4h3l7 4V6l-7 4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>`,
   plus: `<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>`,
   minus: `<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>`,
 };
@@ -329,6 +408,9 @@ let widoczne = [];
 const stuknieto = {};
 const stany = (() => { try { return JSON.parse(wczytaj("stany", "{}")); } catch (e) { return {}; } })();
 const zapiszStany = () => zapisz("stany", JSON.stringify(stany));
+// koło zębate: które przyciski widać (per gra). staly = zawsze, reszta wg wyboru albo "domyslnie" z profilu
+const wybor = (() => { try { return JSON.parse(wczytaj("wybor", "{}")); } catch (e) { return {}; } })();
+const widoczny = (p) => p.staly || (wybor[`${gra}/${p.id}`] ?? (p.domyslnie !== false));
 const polaczenie = (ok, tekst) => { $("polaczenie").classList.toggle("blad", !ok); $("polaczenie").querySelector("span").textContent = tekst; };
 
 async function wyslij(akcja, tryb) {
@@ -366,23 +448,44 @@ function zbuduj() {
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   $("zeruj").textContent = t("zeruj");
   $("pelny").title = t("pelny");
+  $("kolo").title = t("ustawienia");
+  if ($("ustawienia").classList.contains("otwarte")) budujUstawienia();
   odswiezPikanie();
 
   const panel = $("przyciski");
   panel.innerHTML = ""; widoczne = [];
   const poziomo = matchMedia("(orientation: landscape)").matches;
+  // najpierw same komórki siatki, potem decyzja o układzie (przy wielu dodatkach z koła zębatego robi się "gęsto")
+  const sekcje = [];
   for (const sekcja of profile[gra].sekcje) {
-    if (!sekcja.przyciski) continue;
-    const s = document.createElement("section");
-    const kolumny = (poziomo && sekcja.kolumny_poziomo) || sekcja.kolumny || 2;
-    s.style.setProperty("--kolumny", kolumny);
-    // małe przyciski (maly: true) stojące obok siebie dzielą jedną komórkę siatki
+    const przyciski = (sekcja.przyciski || []).filter(widoczny);
+    if (!przyciski.length) continue;
+    // małe przyciski (maly: true) stojące obok siebie dzielą jedną komórkę siatki (z tą samą nazwą "komorka", jeśli jest)
     const komorki = [];
-    for (const p of sekcja.przyciski) {
+    for (const p of przyciski) {
       const ost = komorki[komorki.length - 1];
-      if (p.maly && Array.isArray(ost)) ost.push(p); else komorki.push(p.maly ? [p] : p);
+      if (p.maly && Array.isArray(ost) && ost[0].komorka === p.komorka) ost.push(p); else komorki.push(p.maly ? [p] : p);
     }
+    const kolumny = Math.min(komorki.length, (poziomo && sekcja.kolumny_poziomo) || sekcja.kolumny || 2);
+    sekcje.push({ sekcja, komorki, kolumny });
+  }
+  const gesto = poziomo ? sekcje.reduce((a, x) => a + x.kolumny, 0) > 6
+                        : sekcje.reduce((a, x) => a + Math.ceil(x.komorki.length / x.kolumny), 0) > 8;
+  document.body.classList.toggle("gesto", gesto);
+  if (gesto) for (const x of sekcje) x.kolumny = poziomo ? Math.ceil(x.komorki.length / 2) : Math.min(3, x.komorki.length);
+  // poziomo i gęsto: dwa rzędy sekcji, podzielone mniej więcej po równo według liczby kolumn
+  let rzedy = [panel];
+  if (gesto && poziomo) {
+    rzedy = [document.createElement("div"), document.createElement("div")];
+    for (const r of rzedy) { r.className = "rzad-sekcji"; panel.appendChild(r); }
+  }
+  const polowa = sekcje.reduce((a, x) => a + x.kolumny, 0) / 2;
+  let suma = 0, wierszePion = 0;
+  for (const { sekcja, komorki, kolumny } of sekcje) {
+    const s = document.createElement("section");
+    s.style.setProperty("--kolumny", kolumny);
     s.style.setProperty("--wiersze", Math.ceil(komorki.length / kolumny));
+    wierszePion += Math.ceil(komorki.length / kolumny);
     s.innerHTML = `<h2>${tp(sekcja, "tytul")}</h2><div class="siatka" style="grid-template-columns:repeat(${kolumny},1fr)"></div>`;
     for (const k of komorki) {
       if (!Array.isArray(k)) { s.querySelector(".siatka").appendChild(przycisk(k, sekcja.przyciski)); continue; }
@@ -391,8 +494,12 @@ function zbuduj() {
       for (const p of k) para.appendChild(przycisk(p, sekcja.przyciski));
       s.querySelector(".siatka").appendChild(para);
     }
-    panel.appendChild(s);
+    const r = rzedy.length > 1 && suma + kolumny / 2 > polowa ? rzedy[1] : rzedy[0];
+    suma += kolumny;
+    r.appendChild(s);
   }
+  // pion: przyciski rosną razem z liczbą rzędów, kafle z danymi oddają miejsce
+  panel.style.flexGrow = poziomo ? "" : Math.max(1, wierszePion / 6.5).toFixed(2);
   ostatniGps = null;
   if (ostatnieInfo !== undefined) pokazKlaster(ostatnieInfo);
 }
@@ -400,7 +507,8 @@ function zbuduj() {
 function przycisk(p, sasiedzi) {
   const klucz = `${gra}/${p.id}`;
   const el = document.createElement("button");
-  el.className = `przycisk ${p.typ}` + (p.kolor ? ` kolor-${p.kolor}` : "") + (p.migaj ? " migaj" : "");
+  el.className = `przycisk ${p.typ}` + (p.kolor ? ` kolor-${p.kolor}` : "") + (p.migaj ? " migaj" : "") +
+    (tp(p, "etykieta").length > 14 && !p.maly ? " dlugi" : "");
   el.innerHTML = ikonaSvg(p.ikona) + `<div class="opis"><div>${tp(p, "etykieta")}</div><div class="stan">${p.typ === "trzymaj" ? t("trzymaj") : p.przytrzymaj ? t("trzymaj") : ""}</div></div>`;
   if (p.przytrzymaj) el.style.setProperty("--czas", `${p.przytrzymaj}ms`);
   odswiezPrzycisk(el, p, klucz);
@@ -442,11 +550,19 @@ function przycisk(p, sasiedzi) {
 
 // ---------------- telemetria ----------------
 let ostatnieInfo;
+let telemetriaWToku = false;  // słabe Wi-Fi: nie dokładamy zapytań, póki stare nie wróciło
 async function czytajTelemetrie() {
   if (document.hidden) return pikanie(false);
   let dane;
   if (DEMO) dane = daneDemo();
-  else try { dane = (await (await fetch("/telemetria")).json()).ets2; } catch (e) { pokazKlaster(null); return pikanie(false); }
+  else {
+    if (telemetriaWToku) return;
+    telemetriaWToku = true;
+    const limit = AbortSignal.timeout ? { signal: AbortSignal.timeout(3000) } : {};  // stare przeglądarki bez timeout()
+    try { dane = (await (await fetch("/telemetria", limit)).json()).ets2; }
+    catch (e) { pokazKlaster(null); return pikanie(false); }
+    finally { telemetriaWToku = false; }
+  }
   pokazKlaster(dane && dane.info);
   if (!dane) return pikanie(false);
   let zmiana = false;
@@ -590,6 +706,47 @@ function pikanie(cofanie) {
 }
 function odswiezPikanie() { $("pikanie").textContent = `${t("pikanie")}: ${pikanieWl ? t("wl") : t("wyl")}`; }
 $("pikanie").onclick = () => { pikanieWl = !pikanieWl; zapisz("pikanie", pikanieWl ? "1" : "0"); odswiezPikanie(); if (!pikanieWl) pikanie(false); };
+
+// ---------------- koło zębate: wybór przycisków ----------------
+const NAZWY_KLAWISZY = { home: "Home", end: "End", insert: "Insert", delete: "Delete", minus: "-", num0: "Num 0", num1: "Num 1", num2: "Num 2", num3: "Num 3", numperiod: "Num ,",
+  numplus: "Num +", numminus: "Num -", semicolon: ";", apostrophe: "'", period: ".", comma: ",", slash: "/", backslash: "\\",
+  lbracket: "[", rbracket: "]", space: "Spacja", pageup: "PgUp", pagedown: "PgDn" };
+const nazwaKlawisza = (k) => (k === "space" && jezyk === "en") ? "Space" : NAZWY_KLAWISZY[k] || k.toUpperCase();
+function budujUstawienia() {
+  $("ust-tytul").textContent = t("ust_tytul");
+  $("ust-gra").textContent = profile[gra]?.nazwa || "";
+  $("ust-gotowe").textContent = t("gotowe");
+  $("ust-domyslne").textContent = t("domyslne");
+  $("ust-podpowiedz").textContent = t("ust_podpowiedz");
+  const lista = $("ust-lista"), y = lista.scrollTop;
+  const stale = profile[gra].sekcje.flatMap(s => s.przyciski || []).filter(p => p.staly).map(p => tp(p, "etykieta"));
+  lista.innerHTML = `<div class="ust-stale">${t("zawsze")} <b>${stale.join(", ")}</b></div>`;
+  for (const sekcja of profile[gra].sekcje) {
+    const opcje = (sekcja.przyciski || []).filter(p => !p.staly);
+    if (!opcje.length) continue;
+    const s = document.createElement("div");
+    s.className = "ust-sekcja";
+    const wszystkie = opcje.every(widoczny);
+    s.innerHTML = `<h2>${tp(sekcja, "tytul")}<button>${wszystkie ? t("zadne") : t("wszystkie")}</button></h2><div class="ust-siatka"></div>`;
+    s.querySelector("h2 button").onclick = () => { for (const p of opcje) wybor[`${gra}/${p.id}`] = !wszystkie; zmienWybor(); };
+    for (const p of opcje) {
+      const b = document.createElement("button");
+      b.className = "opcja" + (widoczny(p) ? " wybrana" : "");
+      const kier = p.ikona === "gora" ? " ▲" : p.ikona === "dol" ? " ▼" : "";
+      b.innerHTML = ikonaSvg(p.ikona) + `<div class="opis"><div>${tp(p, "etykieta")}${kier}</div>` +
+        `<small>${t("klawisz")} ${p.klawisz.map(nazwaKlawisza).join(" + ")}${p.przypisz ? ` · <em>${t("przypisz")}</em>` : ""}</small></div><span class="ptaszek">✓</span>`;
+      if (p.akcja_gry) b.title = p.akcja_gry;
+      b.onclick = () => { wybor[`${gra}/${p.id}`] = !widoczny(p); zmienWybor(); };
+      s.querySelector(".ust-siatka").appendChild(b);
+    }
+    lista.appendChild(s);
+  }
+  lista.scrollTop = y;
+}
+function zmienWybor() { zapisz("wybor", JSON.stringify(wybor)); zbuduj(); budujUstawienia(); }
+$("kolo").onclick = () => { $("ustawienia").classList.add("otwarte"); budujUstawienia(); };
+$("ust-gotowe").onclick = () => $("ustawienia").classList.remove("otwarte");
+$("ust-domyslne").onclick = () => { for (const k of Object.keys(wybor)) if (k.startsWith(gra + "/")) delete wybor[k]; zmienWybor(); };
 
 // ---------------- reszta obsługi ----------------
 for (const b of $("jezyki").children) b.onclick = () => { jezyk = b.dataset.j; zapisz("jezyk", jezyk); zbuduj(); };
