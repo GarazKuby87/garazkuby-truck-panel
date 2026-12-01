@@ -151,6 +151,7 @@ Klawisze są dobrane tak, żeby nie gryzły się z ReShade (menu pod `Home`) ani
 | Zapłon z panelu nie działa, gdy kierownica jest podłączona | Stacyjka w kierownicy (np. PXN) to przełącznik, który cały czas „trzyma” zapłon włączony. Wtedy gra słucha jej, a nie klawisza. Użyj stacyjki w kierownicy albo odłącz ją od akcji zapłonu w grze. |
 | Zamknąłem stronę startową | Wejdź w przeglądarce na `http://localhost:8765` albo uruchom TruckPanel.exe ponownie. |
 | Antywirus blokuje TruckPanel.exe | To fałszywy alarm, częsty przy programach spakowanych PyInstallerem. Kod jest w tym repozytorium, możesz go przejrzeć albo zbudować exe sam (niżej). |
+| VirusTotal pokazuje kilka wykryć | Kilka z ok. 70 silników (zwykle mniejsze, oceniające heurystyką/AI, np. „malicious_confidence_70%” albo „BehavesLike…”) oznacza TruckPanel.exe, a duże (Microsoft, Avast, BitDefender, Avira, ClamAV) pokazują czysto. Powody: exe spakowany PyInstallerem, bez płatnego podpisu cyfrowego, a do tego robi rzeczy, które automat uznaje za podejrzane: szuka gry w rejestrze, kopiuje wtyczkę DLL do folderu gry i dodaje regułę zapory. Fałszywe alarmy zgłaszamy producentom. Nie ufasz? Przejrzyj kod, zbuduj exe sam albo uruchom `python app/serwer.py` (niżej). |
 
 ### Połączenie kablem USB (opcjonalnie, Android)
 Zamiast Wi-Fi możesz podłączyć telefon z Androidem kablem. Potrzebne:
@@ -206,5 +207,7 @@ are always shown; everything else can be hidden or added: suspension (front/rear
 lift axle `U`, diff lock `V`, horn `H`, air horn `N`, retarder `;` `'`, cruise speed `.` `,`. Suspension and windows have no default
 keys, bind them once: front suspension up/down `Num 1`/`End`, rear up/down `Insert`/`Num 2`, suspension reset `-`,
 left window open/close `Num 0`/`Num 3`, right window open/close `F1`/`Num +` (chosen so they do not clash with ReShade or MotionCab/SPF). The choice is saved on the phone, separately for ETS 2 and ATS.
+
+**VirusTotal shows a few detections?** A handful of heuristic/ML engines flag the exe because it is packed with PyInstaller, unsigned, reads the registry to find the game, copies the plugin DLL and adds a firewall rule. These are false positives (major engines show it clean) and we report them to the vendors. You can review the code, build the exe yourself with `zbuduj.bat` or run `python app/serwer.py`.
 
 Not affiliated with SCS Software. License: GPL-3.0.
