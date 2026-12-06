@@ -6,13 +6,17 @@ i deska z danymi prosto z gry: GPS do celu, prędkość z ograniczeniem, paliwo,
 
 Na telefonie nic nie instalujesz: panel działa w zwykłej przeglądarce (Chrome, Brave, Safari).
 
-> 🆕 **v0.1.2:** koło zębate ⚙ do wyboru przycisków (doszły zawieszenie, szyby, oś, blokada mostu, klaksony, retarder), strona startowa krok po kroku, lepsze wykrywanie gry i naprawa zablokowanej zapory. Wszystkie zmiany: [CHANGELOG](CHANGELOG.md). [Pobierz nową wersję](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest).
+> 🆕 **v0.1.3:** wszystko na jednym ekranie, menu **Dostosuj** (układ, przyciski, kolory, własne przyciski), **muzyka z Windows** (Spotify, YouTube…) albo radio w grze, **joystick do rozglądania**, spalanie chwilowe, czas dojazdu „w realu” i profil **COACHES** dla autobusów. Wszystkie zmiany: [CHANGELOG](CHANGELOG.md). [Pobierz nową wersję](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest).
 
 ![Panel w ETS 2](podglad/ets2.png)
 
-| ATS (mile, galony, dolary) | Tablet w pionie | Strona startowa na komputerze |
+| ATS (mile, galony, dolary) | COACHES (autobusy) | Tablet w pionie |
 |---|---|---|
-| ![Panel w ATS](podglad/ats.png) | ![Panel w pionie](podglad/ets2_pion.png) | ![Strona startowa z kodem QR](podglad/start.png) |
+| ![Panel w ATS](podglad/ats.png) | ![Panel COACHES](podglad/coaches.png) | ![Panel w pionie](podglad/ets2_pion.png) |
+
+| Menu Dostosuj | Strona startowa na komputerze |
+|---|---|
+| ![Menu Dostosuj](podglad/dostosuj.png) | ![Strona startowa z kodem QR](podglad/start.png) |
 
 *A free phone/tablet dashboard for ETS 2 and ATS: cab switches plus live telemetry, PL/EN switch at the top. [English below](#english).*
 
@@ -96,6 +100,17 @@ W grze wejdź w **Opcje → Sterowanie**, znajdź akcję i przypisz klawisz:
 | Kamera | Przełączanie kamer (*Cycle cameras*) | `9` |
 | Wznów (tempomat) | Tempomat: wznów (*Cruise control resume*) | `/` |
 | Radio | Radio (*Radio*) | `F8` |
+| Radio w grze na panelu: stacja ◀ / ▶ | Poprzednia / następna stacja (*Previous / Next radio station*) | `PgUp` / `PgDn` |
+| Radio w grze na panelu: głośność − / + | Radio: ciszej / głośniej (*Radio volume down / up*) | `Ctrl`+`PgDn` / `Ctrl`+`PgUp` |
+| COACHES: Drzwi | Otwieranie i zamykanie drzwi wejściowych (*Open and close entrance doors*) | `F13` * |
+| COACHES: Światło wnętrza | Oświetlenie kabiny (*Cabin light*) | `F14` * |
+
+\* `F13` i `F14` są poza zwykłą klawiaturą, więc nie gryzą się z niczym. Jak je przypisać: w **Opcje → Sterowanie** kliknij pole akcji,
+a potem stuknij przycisk **Drzwi** / **Światło wnętrza** na panelu (COACHES): panel sam wciśnie klawisz.
+
+**COACHES (autobusy, DLC Coaches):** trzecia pozycja u góry panelu obok ETS 2 / ATS. Na wierzchu przyciski autobusu:
+Drzwi, Ręczny, Przyklęk (przód w dół, trzymaj), Poziom (reset zawieszenia) i Światło wnętrza. Drzwi otwierają się tylko na postoju.
+Działa w tej grze, która jest uruchomiona (jednostki też z niej).
 
 Przycisk **Silnik** to rozruch (`E`, domyślny klawisz gry). Silnik gaśnie, gdy wyłączysz **Zapłon**.
 **Ręczny** (`Spacja`) i **Naczepa** (`T`, podepnij/odepnij) to domyślne klawisze gry. Oba działają po **przytrzymaniu** (ok. pół sekundy, na dole przycisku rośnie pasek), żeby przypadkowe puknięcie w trasie nic nie zrobiło. Jeśli masz je na kierownicy, dopisz klawisz w drugim polu.
@@ -107,17 +122,30 @@ w drugim (alternatywnym) polu tej akcji. Przycisk na kierownicy zostaje.
 
 ---
 
-## ⚙️ Wybierz, co ma być na panelu
+## ⚙️ Dostosuj panel pod siebie
 
-Na dole panelu jest **koło zębate ⚙**. Zaznaczasz w nim, które przyciski chcesz widzieć.
-Światła, kierunkowskazy, awaryjne, kogut, zapłon i silnik są zawsze. Resztę możesz ukryć albo dołożyć,
-np. **zawieszenie** (przód/tył w górę i w dół, reset), **szyby** (lewa/prawa w górę i w dół), oś, blokadę mostu,
-klakson, retarder i zmianę prędkości tempomatu. Wybór zapamiętuje telefon, osobno dla ETS 2 i ATS.
+Na dole panelu jest przycisk **Dostosuj**. W nim:
+- **Układ:** włączasz i wyłączasz GPS, wskaźniki, multimedia i joystick. Wyłączony moduł oddaje miejsce sąsiadom.
+  Multimedia i joystick możesz przenieść na lewą stronę.
+- **Przyciski:** zaznaczasz, które chcesz widzieć. Światła, kierunkowskazy, awaryjne, kogut, zapłon i silnik są zawsze.
+  Resztę możesz ukryć albo dołożyć, np. **zawieszenie** (przód/tył w górę i w dół, reset), **szyby** (lewa/prawa w górę i w dół),
+  oś, blokadę mostu, klakson, retarder i zmianę prędkości tempomatu. Każdemu przyciskowi wybierasz **kolor**.
+- **Własne przyciski:** dowolny klawisz albo skrót (do 3 klawiszy, np. `Ctrl`+`F15`), np. pod mody albo Stream Decka.
+- **Wskaźniki:** które kafle pokazać, spalanie chwilowe / średnie / oba, czas dojazdu „w realu”.
+- **Multimedia:** muzyka z Windows albo radio w grze.
+- **Rozglądanie:** czułość joysticka i opcjonalny przycisk **Wycentruj** (domyślnie ukryty).
+
+Wszystko zapamiętuje telefon, przyciski osobno dla ETS 2, ATS i COACHES.
 Gdy wybierzesz dużo przycisków, panel sam układa je ciaśniej.
 
-| Menu koła zębatego | Zawieszenie, szyby i dodatki |
-|---|---|
-| ![Menu wyboru przycisków](podglad/kolo_menu.png) | ![Zawieszenie, szyby i dodatki](podglad/kolo_szyby.png) |
+### 🎵 Muzyka z Windows albo radio w grze
+Kafel **Muzyka z Windows** pokazuje, co gra na komputerze (Spotify, YouTube w przeglądarce, Windows Media Player i inne):
+tytuł, wykonawcę, okładkę i postęp, a przyciski pauzują i przełączają utwory. Działa też wtedy, gdy gra nie jest na wierzchu.
+W **Dostosuj → Multimedia** możesz go przełączyć na **radio w grze** (stacje i głośność, klawisze w tabeli wyżej).
+
+### 🕹️ Joystick do rozglądania
+Przesuń kciukiem, a głowa w kabinie obróci się w tę stronę (panel porusza myszką). Puść, a widok wróci na wprost.
+Dla każdego, kto nie ma TrackIR-a ani myszki przy kierownicy.
 
 Część dodatków ma domyślny klawisz w grze i działa od razu: **Oś** `U`, **Blokada mostu** `V`, **Klakson** `H`,
 **Pneumatyczny** `N`, **Retarder +/−** `;` i `'`, **Tempo +/−** `.` i `,`.
@@ -165,6 +193,7 @@ Wtedy panel działa w telefonie pod adresem `http://localhost:8765`.
 ## Jak to działa
 - `TruckPanel.exe` to mały serwer na Twoim komputerze. Strona startowa pokazuje kod QR z jego adresem w sieci domowej.
 - Dane z gry daje wtyczka telemetrii, a panel pokazuje je w przeglądarce telefonu.
+- Muzykę panel czyta z Windows (to samo okienko, które pokazuje się przy klawiszach głośności), bez logowania do Spotify itp.
 - Klawisze trafiają do gry tylko wtedy, gdy jej okno jest aktywne. Serwer odpowiada wyłącznie urządzeniom z sieci lokalnej,
   a zmiany na komputerze (wtyczka, zapora) można zrobić tylko ze strony otwartej na samym komputerze.
   Inne strony otwarte w przeglądarce nie mogą wysyłać poleceń do panelu.
@@ -172,7 +201,8 @@ Wtedy panel działa w telefonie pod adresem `http://localhost:8765`.
 
 ## Budowanie ze źródeł
 Potrzebny Python 3.12+ na Windows. Uruchom `zbuduj.bat`, gotowy plik pojawi się w `dist\TruckPanel.exe`.
-Bez budowania: `python app/serwer.py`.
+Bez budowania: `python app/serwer.py` (kafel muzyki potrzebuje pakietów `winrt-Windows.Media.Control` i `winrt-Windows.Storage.Streams`,
+bez nich panel działa, tylko bez tytułu i okładki).
 
 ## Licencja
 GNU GPL v3, pełny tekst w pliku [`LICENSE`](LICENSE). Cudze składniki (wtyczka telemetrii RenCloud, generator QR,
@@ -202,11 +232,22 @@ Bind once in *Options → Controls*: Electricity/ignition `\` (key above Enter),
 Cruise control resume `/`, Radio `F8`. Parking brake (`Space`) and trailer attach/detach (`T`) use the game's default keys and need a short **hold** (about half a second) so a stray tap does nothing. Using a wheel or button box? Add the keyboard key in the second (alternative) slot,
 the game often removes it when you bind a wheel button.
 
-**Choose your buttons:** tap the **gear ⚙** at the bottom of the panel. Lights, indicators, hazards, beacon, ignition and engine
-are always shown; everything else can be hidden or added: suspension (front/rear up/down, reset), windows (left/right up/down),
+**Customize:** tap **Customize** at the bottom of the panel to turn modules on/off (GPS, gauges, media, look-around joystick),
+pick button colors, add your own buttons (any key or shortcut, up to 3 keys) and choose instant/average fuel consumption.
+Lights, indicators, hazards, beacon, ignition and engine are always shown; everything else can be hidden or added: suspension (front/rear up/down, reset), windows (left/right up/down),
 lift axle `U`, diff lock `V`, horn `H`, air horn `N`, retarder `;` `'`, cruise speed `.` `,`. Suspension and windows have no default
 keys, bind them once: front suspension up/down `Num 1`/`End`, rear up/down `Insert`/`Num 2`, suspension reset `-`,
 left window open/close `Num 0`/`Num 3`, right window open/close `F1`/`Num +` (chosen so they do not clash with ReShade or MotionCab/SPF). The choice is saved on the phone, separately for ETS 2 and ATS.
+
+**Music from Windows or in-game radio:** the media tile shows what is playing on the PC (Spotify, YouTube in a browser, Media Player…)
+with title, cover and controls. Switch it to the in-game radio in *Customize → Media* (stations `PgUp`/`PgDn`, volume `Ctrl`+`PgDn`/`Ctrl`+`PgUp`).
+
+**Look-around joystick:** slide your thumb to turn your head in the cab (the panel moves the mouse), let go and the view returns straight ahead.
+
+**COACHES (buses, Coaches DLC):** third option at the top next to ETS 2 / ATS. Bus buttons come first: Doors, Parking brake,
+Kneel (front suspension down, hold), Level (suspension reset) and Interior light. Bind *Open and close entrance doors* to `F13`
+and *Cabin light* to `F14`: those keys are not on a normal keyboard, so click the action's key field in *Options → Controls*
+and tap the button on the panel, which presses the key for you. Units follow the game that is running.
 
 **VirusTotal shows a few detections?** A handful of heuristic/ML engines flag the exe because it is packed with PyInstaller, unsigned, reads the registry to find the game, copies the plugin DLL and adds a firewall rule. These are false positives (major engines show it clean) and we report them to the vendors. You can review the code, build the exe yourself with `zbuduj.bat` or run `python app/serwer.py`.
 

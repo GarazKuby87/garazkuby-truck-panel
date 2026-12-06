@@ -2,7 +2,7 @@
 
 Serwer w sieci domowej. Pokazuje telemetrię z wtyczki SCS, a stuknięcia w telefon
 zamienia na klawisze w grze (SendInput, tylko gdy gra jest na pierwszym planie).
-Start: python serwer.py albo TruckPanel.exe. Sam Python, bez dodatkowych pakietów.
+Start: python serwer.py albo TruckPanel.exe. Sam Python; pakiet winrt (opcjonalny) daje tytuł i okładkę muzyki.
 """
 import base64
 import ctypes
@@ -23,7 +23,9 @@ from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-WERSJA = "0.1.2"
+from media import Media
+
+WERSJA = "0.1.3"
 PORT = int(os.environ.get("PANEL_PORT", "8765"))
 # w paczce .exe (PyInstaller) pliki leżą w katalogu tymczasowym _MEIPASS
 KATALOG = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -47,6 +49,11 @@ KLAWISZE = {
     "space": (0x39, False), "enter": (0x1C, False), "esc": (0x01, False), "tab": (0x0F, False), "backspace": (0x0E, False),
     "shift": (0x2A, False), "ctrl": (0x1D, False), "alt": (0x38, False),
     **{f"f{n}": (0x3A + n, False) for n in range(1, 11)}, "f11": (0x57, False), "f12": (0x58, False),
+    # F13-F15: nie ma ich na zwykłej klawiaturze, więc nic z nimi nie koliduje (gra je rozpoznaje).
+    # Autobusy: drzwi F13, światło wnętrza F14; F15 wolny dla własnych przycisków.
+    "f13": (0x64, False), "f14": (0x65, False), "f15": (0x66, False),
+    # Scroll Lock: centrowanie head trackingu (opentrack / TrackIR / KinectHead), przycisk przy joysticku
+    "scrolllock": (0x46, False),
     "insert": (0x52, True), "delete": (0x53, True), "home": (0x47, True), "end": (0x4F, True),
     "pageup": (0x49, True), "pagedown": (0x51, True),
     "up": (0x48, True), "down": (0x50, True), "left": (0x4B, True), "right": (0x4D, True),
@@ -54,7 +61,24 @@ KLAWISZE = {
     # Nie używamy Home (menu ReShade), Delete (okno SPF/MotionCab), Num - (zoom MotionCab), Num , (bez NumLocka = Delete).
     "num0": (0x52, False), "num1": (0x4F, False), "num2": (0x50, False), "num3": (0x51, False),
     "numperiod": (0x53, False), "numplus": (0x4E, False), "numminus": (0x4A, False),
+    # reszta numerycznej i znaki: dla własnych przycisków (dowolny klawisz z listy)
+    "num4": (0x4B, False), "num5": (0x4C, False), "num6": (0x4D, False), "num7": (0x47, False), "num8": (0x48, False),
+    "num9": (0x49, False), "nummult": (0x37, False), "numdiv": (0x35, True), "numenter": (0x1C, True),
+    "equals": (0x0D, False), "grave": (0x29, False),
 }
+MODYFIKATORY = ("ctrl", "shift", "alt")
+MAKS_KLAWISZY_WLASNYCH = 3
+
+
+def wlasne_klawisze(lista):
+    """Własny przycisk z telefonu: najwyżej 3 klawisze z listy, modyfikatory na początku. Inaczej None."""
+    if not isinstance(lista, list) or not 1 <= len(lista) <= MAKS_KLAWISZY_WLASNYCH:
+        return None
+    if any(not isinstance(k, str) or k not in KLAWISZE for k in lista) or len(set(lista)) != len(lista):
+        return None
+    if lista[-1] in MODYFIKATORY or any(k not in MODYFIKATORY for k in lista[:-1]):
+        return None
+    return lista
 
 # --- SendInput -------------------------------------------------------------
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x1, 0x2, 0x8
@@ -106,6 +130,19 @@ kernel32.CreateMutexW.restype = wintypes.HANDLE
 BEZ_OKNA = 0x08000000  # CREATE_NO_WINDOW: PowerShell, netsh i adb bez migającej konsoli
 
 
+# Klawisze multimedialne Windows (kody VK, nie skanowania). Działają globalnie,
+# więc wyjątkowo nie wymagają gry na pierwszym planie.
+VK_MEDIA = {"nastepny": 0xB0, "poprzedni": 0xB1, "play": 0xB3, "wycisz": 0xAD, "ciszej": 0xAE, "glosniej": 0xAF}
+
+
+def klawisz_multimedialny(nazwa):
+    zdarzenia = (INPUT * 2)()
+    for i, flaga in enumerate((0, KEYEVENTF_KEYUP)):
+        zdarzenia[i].type = 1
+        zdarzenia[i].ki = KEYBDINPUT(VK_MEDIA[nazwa], 0, KEYEVENTF_EXTENDEDKEY | flaga, 0, 0)
+    user32.SendInput(2, zdarzenia, ctypes.sizeof(INPUT))
+
+
 def wyslij(nazwy, wcisniety):
     """Puszczamy w odwrotnej kolejności: najpierw litera, potem ctrl."""
     kolejne = nazwy if wcisniety else list(reversed(nazwy))
@@ -137,23 +174,25 @@ def wczytaj_akcje():
     for nazwa_profilu, profil in profile.items():
         if nazwa_profilu.startswith("_"):
             continue
-        for sekcja in profil["sekcje"]:
-            for p in sekcja.get("przyciski", []):  # sekcja z joystickiem nie ma przycisków
-                nieznane = [k for k in p["klawisz"] + p.get("klawisz_wyl", []) if k not in KLAWISZE]
-                if nieznane:
-                    raise SystemExit(f"profile.json: {nazwa_profilu}/{p['id']} ma nieznany klawisz {nieznane}")
-                akcje[f"{nazwa_profilu}/{p['id']}"] = p["klawisz"]
-                if "klawisz_wyl" in p:  # wyłączenie innym klawiszem niż włączenie (np. lusterko -> widok na wprost)
-                    akcje[f"{nazwa_profilu}/{p['id']}/wyl"] = p["klawisz_wyl"]
+        # radio w grze z panelu multimediów: "radio": [{"id": "nastepna", "klawisz": [...]}, ...]
+        przyciski = [p for s in profil["sekcje"] for p in s.get("przyciski", [])]  # sekcja z joystickiem nie ma przycisków
+        przyciski += [{**r, "id": f"radio/{r['id']}"} for r in profil.get("radio", [])]
+        for p in przyciski:
+            nieznane = [k for k in p["klawisz"] + p.get("klawisz_wyl", []) if k not in KLAWISZE]
+            if nieznane:
+                raise SystemExit(f"profile.json: {nazwa_profilu}/{p['id']} ma nieznany klawisz {nieznane}")
+            akcje[f"{nazwa_profilu}/{p['id']}"] = p["klawisz"]
+            if "klawisz_wyl" in p:  # wyłączenie innym klawiszem niż włączenie (np. lusterko -> widok na wprost)
+                akcje[f"{nazwa_profilu}/{p['id']}/wyl"] = p["klawisz_wyl"]
     return akcje
 
 
-wcisniete = {}  # akcja -> klawisze trzymane (typ "trzymaj")
+wcisniete = {}  # akcja -> (klawisze trzymane (typ "trzymaj"), od kiedy)
 blokada = threading.Lock()
+MAKS_TRZYMANIA_S = 15  # zgubione „puść” (Wi-Fi mrugnęło) nie może trzymać klaksonu w nieskończoność
 
 
-def wykonaj(akcje, akcja, tryb):
-    klawisze = akcje[akcja]
+def wykonaj_klawisze(akcja, klawisze, tryb):
     with blokada:
         if tryb == "stuknij":
             wyslij(klawisze, True)
@@ -161,16 +200,26 @@ def wykonaj(akcje, akcja, tryb):
             wyslij(klawisze, False)
         elif tryb == "wcisnij" and akcja not in wcisniete:
             wyslij(klawisze, True)
-            wcisniete[akcja] = klawisze
+            wcisniete[akcja] = (klawisze, time.monotonic())
         elif tryb == "pusc" and akcja in wcisniete:
-            wyslij(wcisniete.pop(akcja), False)
+            wyslij(wcisniete.pop(akcja)[0], False)
 
 
 def pusc_wszystko():
     with blokada:
-        for klawisze in wcisniete.values():
+        for klawisze, _ in wcisniete.values():
             wyslij(klawisze, False)
         wcisniete.clear()
+
+
+def petla_trzymania():
+    """Puszcza klawisze trzymane dłużej niż MAKS_TRZYMANIA_S (tablet zgubił połączenie przy puszczaniu)."""
+    while True:
+        time.sleep(1)
+        with blokada:
+            stare = [a for a, (_, od) in wcisniete.items() if time.monotonic() - od > MAKS_TRZYMANIA_S]
+            for a in stare:
+                wyslij(wcisniete.pop(a)[0], False)
 
 
 # --- Rozglądanie (joystick na tablecie -> ruch myszy) ----------------------
@@ -197,6 +246,12 @@ def ustaw_patrzenie(x, y):
         patrzenie["cel"] = [max(-LIMIT_PATRZENIA, min(LIMIT_PATRZENIA, int(x))),
                             max(-LIMIT_PATRZENIA, min(LIMIT_PATRZENIA, int(y)))]
         patrzenie["ostatnio"] = time.monotonic()
+
+
+def zeruj_patrzenie():
+    with patrz_blokada:
+        patrzenie["cel"] = [0, 0]
+        patrzenie["pozycja"] = [0, 0]
 
 
 def petla_patrzenia():
@@ -226,6 +281,7 @@ POLA_ETS2 = {
 }
 # liczby do klastra (float, strefa od 700): m/s, metry, sekundy, litry, psi, °C, V, km, 0-1
 LICZBY_ETS2 = {
+    "skala_czasu": 700,  # ile sekund gry na sekundę w realu (zwykle 19, w trybie bez skali 1)
     "paliwo_max": 704, "adblue_max": 712, "obroty_max": 740, "masa_kg": 748,
     "predkosc": 948, "obroty": 952, "tempomat_kmh": 988, "powietrze_psi": 992,
     "paliwo": 1000, "spalanie_lkm": 1004, "zasieg": 1008, "adblue": 1012,
@@ -341,6 +397,8 @@ def info_ets2(dane, gra="ets2"):
         "obroty": round(f["obroty"]), "obroty_max": round(f["obroty_max"]),
         "paliwo_l": round(f["paliwo"]), "paliwo_max": round(f["paliwo_max"]),
         "spalanie_l100": round(f["spalanie_lkm"] * 100, 1),
+        "spalanie_chwilowe": spalanie_chwilowe(f["predkosc"], f["paliwo"]),
+        "skala_czasu": round(f["skala_czasu"], 2),
         "zasieg_km": round(f["zasieg"]),
         "adblue_l": round(f["adblue"]), "adblue_max": round(f["adblue_max"]),
         "powietrze_bar": round(f["powietrze_psi"] * PSI_NA_BAR, 2),
@@ -359,6 +417,38 @@ def info_ets2(dane, gra="ets2"):
         "ostrzezenia": [nazwa for nazwa, przes in OSTRZEZENIA_ETS2.items() if dane[przes]],
         "miejsce": _miejsce(dane, gra),
     }
+
+
+# --- Spalanie chwilowe ------------------------------------------------------------
+# Gra podaje tylko średnią z komputera pokładowego. Chwilowe liczymy sami: ubytek paliwa
+# na odcinek przejechany w ostatnich sekundach. Dystans z prędkości (dokładna), nie z licznika
+# kilometrów (float przy 180 tys. km skacze co ~15 m).
+OKNO_SPALANIA_M = 250     # tyle drogi bierzemy do średniej (krócej = nerwowo, dłużej = spóźnia się)
+OKNO_SPALANIA_S = 20      # i nie starsze niż tyle sekund
+_spalanie = {"probki": [], "droga_m": 0.0, "czas": None}
+_spalanie_blokada = threading.Lock()
+
+
+def spalanie_chwilowe(predkosc_ms, paliwo_l):
+    """l/100 km z ostatnich ~250 m albo None (postój, za mało danych, tankowanie)."""
+    teraz = time.monotonic()
+    with _spalanie_blokada:
+        s = _spalanie
+        dt = teraz - s["czas"] if s["czas"] else 0
+        s["czas"] = teraz
+        if dt > 2 or (s["probki"] and paliwo_l > s["probki"][-1][2] + 0.05):  # przerwa w odczytach albo tankowanie
+            s["probki"].clear()
+            dt = 0
+        s["droga_m"] += abs(predkosc_ms) * dt
+        s["probki"].append((teraz, s["droga_m"], paliwo_l))
+        while len(s["probki"]) > 2 and (s["droga_m"] - s["probki"][1][1] >= OKNO_SPALANIA_M
+                                        or teraz - s["probki"][0][0] > OKNO_SPALANIA_S):
+            s["probki"].pop(0)
+        t0, droga0, paliwo0 = s["probki"][0]
+        droga = s["droga_m"] - droga0
+        if abs(predkosc_ms) < 1.5 or droga < 40:  # stoi albo toczy się: l/100 km nie ma sensu
+            return None
+        return round(max(0.0, (paliwo0 - paliwo_l) / droga * 100_000), 1)
 
 
 def _miejsce(dane, gra="ets2"):
@@ -705,7 +795,10 @@ _pamiec_blokady = {"czas": -1e9, "wynik": False}
 def program_zablokowany():
     """Zamknięcie okienka „Zezwolić na dostęp?” tworzy w Windows regułę BLOKUJĄCĄ dla exe.
     Blokada wygrywa z naszą regułą, a telefon widzi tylko przekroczenie czasu."""
-    if time.monotonic() - _pamiec_blokady["czas"] > 30:
+    # Zaraz po „Napraw” sprawdzamy co 3 s: okno UAC i PowerShell potrzebują chwili, a stary wynik
+    # zapamiętany na 30 s wyglądał jak „naprawa nie działa” (zgłoszenie widza 02.12.2026).
+    waznosc = 3 if time.monotonic() < _pamiec_blokady.get("naprawa_do", 0) else 30
+    if time.monotonic() - _pamiec_blokady["czas"] > waznosc:
         try:
             exe = sys.executable.replace("'", "''")
             _pamiec_blokady["wynik"] = _powershell("(@(" + _FILTR_BLOKAD.format(exe=exe) + ")).Count") not in ("", "0")
@@ -731,7 +824,8 @@ def dodaj_regule_zapory():
               f"New-NetFirewallRule -DisplayName '{NAZWA_REGULY}' -Direction Inbound -Action Allow -Protocol TCP "
               f"-LocalPort {PORT} -RemoteAddress LocalSubnet,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 -Profile Any")
     _pamiec_blokady["czas"] = -1e9
-    return _powershell(skrypt, admin=True)
+    _pamiec_blokady["naprawa_do"] = time.monotonic() + 90
+    return _powershell(skrypt, admin=True)  # False = kliknięte „Nie” w UAC albo brak uprawnień
 
 
 # --- USB (opcjonalnie): adb reverse --------------------------------------------
@@ -764,7 +858,7 @@ def petla_usb():
 # --- HTTP ---------------------------------------------------------------------
 TYPY = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2"}
-TRASY = {"/": "panel.html", "/ets2": "panel.html", "/ats": "panel.html", "/start": "start.html",
+TRASY = {"/": "panel.html", "/ets2": "panel.html", "/ats": "panel.html", "/coaches": "panel.html", "/start": "start.html",
          "/manifest.json": "manifest.json"}
 
 
@@ -829,6 +923,11 @@ class Obsluga(BaseHTTPRequestHandler):
             return self._json({"gra": dzialajaca_gra()})
         if sciezka == "/telemetria":
             return self._json({"ets2": telemetria_ets2(dzialajaca_gra() or "ets2")})
+        if sciezka == "/media":  # co gra w Windows (Spotify, przeglądarka...)
+            return self._json(MEDIA.stan())
+        if sciezka == "/okladka":  # ?id=... tylko po to, żeby przeglądarka wiedziała, że to nowy obrazek
+            bajty, typ = MEDIA.okladka()
+            return self._odpowiedz(200, bajty, typ) if bajty else self.send_error(404)
         if sciezka == "/info":  # dla strony startowej
             return self._json({"wersja": WERSJA, "port": PORT, "adres": f"http://{adres_lan()}:{PORT}",
                                "gra": dzialajaca_gra(), "gry": stan_gier(), "zapora": jest_regula_zapory(),
@@ -859,10 +958,17 @@ class Obsluga(BaseHTTPRequestHandler):
             blad = zainstaluj_wtyczke(dane.get("gra"))
             return self._json({"ok": blad is None, "blad": blad})
         if self.path == "/patrz":
+            if dane.get("zeruj") is True:  # „Wycentruj” bez trackingu: gra sama ustawia głowę na wprost, my zapominamy przesunięcie
+                zeruj_patrzenie()
+                return self._odpowiedz(204)
             try:
                 ustaw_patrzenie(dane["x"], dane["y"]) if gra_na_pierwszym_planie() else None
             except (KeyError, TypeError, ValueError):
                 return self._odpowiedz(400, b"zle dane")
+            return self._odpowiedz(204)
+        if self.path == "/media":  # muzyka w tle działa też, gdy gra nie jest na pierwszym planie
+            if not MEDIA.steruj(dane.get("polecenie")):
+                return self._odpowiedz(400, b"zle polecenie")
             return self._odpowiedz(204)
         if self.path != "/akcja":
             return self.send_error(404)
@@ -870,12 +976,21 @@ class Obsluga(BaseHTTPRequestHandler):
             if dane.get("tryb") == "pusc_wszystko":
                 pusc_wszystko()
                 return self._odpowiedz(204)
-            mapa = akcje()
-            if dane["akcja"] not in mapa or dane["tryb"] not in ("stuknij", "wcisnij", "pusc"):
+            if dane["tryb"] not in ("stuknij", "wcisnij", "pusc"):
                 return self._odpowiedz(400, b"zla akcja")
+            if "klawisze" in dane:  # własny przycisk: klawisze z listy, sprawdzone
+                klawisze = wlasne_klawisze(dane["klawisze"])
+                if not klawisze:
+                    return self._odpowiedz(400, b"zle klawisze")
+                akcja = "wlasny/" + "+".join(klawisze)
+            else:
+                mapa = akcje()
+                if dane["akcja"] not in mapa:
+                    return self._odpowiedz(400, b"zla akcja")
+                akcja, klawisze = dane["akcja"], mapa[dane["akcja"]]
             if dane["tryb"] != "pusc" and not gra_na_pierwszym_planie():
                 return self._json({"blad": "gra nie jest na pierwszym planie"}, 409)
-            wykonaj(mapa, dane["akcja"], dane["tryb"])
+            wykonaj_klawisze(akcja, klawisze, dane["tryb"])
         except (KeyError, TypeError):
             return self._odpowiedz(400, b"zle dane")
         except (SystemExit, ValueError) as e:  # zepsuty profile.json w trakcie edycji: zgłoś, ale nie wyłączaj serwera
@@ -884,6 +999,9 @@ class Obsluga(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         pass
+
+
+MEDIA = Media(klawisz_multimedialny)
 
 
 class Serwer(ThreadingHTTPServer):
@@ -902,7 +1020,9 @@ def main():
     serwer = Serwer(("0.0.0.0", PORT), Obsluga)
     akcje()  # błąd w profile.json ma wyjść od razu przy starcie, a nie przy pierwszym stuknięciu
     threading.Thread(target=petla_patrzenia, daemon=True).start()
+    threading.Thread(target=petla_trzymania, daemon=True).start()
     threading.Thread(target=petla_usb, daemon=True).start()
+    MEDIA.uruchom()
     print(f"Panel ETS2/ATS {WERSJA}\n  telefon w tej samej sieci: http://{adres_lan()}:{PORT}\n"
           f"  telefon po USB (adb):      http://localhost:{PORT}\n  Zamknij to okno, żeby wyłączyć panel.")
     if "--bez-strony" not in sys.argv:

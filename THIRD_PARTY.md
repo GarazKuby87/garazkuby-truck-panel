@@ -8,6 +8,7 @@ Garaż Kuby Truck Panel jest na licencji GNU GPL v3 (plik `LICENSE`). W paczce s
 | qrcode-generator (Kazuhiko Arase) | `app/www/qrcode.min.js` | MIT | `licencje/qrcode-generator-MIT.txt` |
 | Barlow Semi Condensed | `app/www/fonts/` | SIL OFL 1.1 | `licencje/BarlowSemiCondensed-OFL.txt` |
 | Saira Condensed | `app/www/fonts/` | SIL OFL 1.1 | `licencje/SairaCondensed-OFL.txt` |
+| PyWinRT (`winrt-runtime`, `winrt-Windows.Media.Control`, `winrt-Windows.Storage.Streams` i zależności), kafel muzyki | w `TruckPanel.exe` | MIT | `licencje/pywinrt-MIT.txt` |
 | Nazwy i położenia miast z projektu truckermudgeon/maps | `app/www/miejsca_ets2.json`, `app/www/miejsca_ats.json` | GPL-3.0 | `LICENSE` |
 
 Źródła:
@@ -15,6 +16,7 @@ Garaż Kuby Truck Panel jest na licencji GNU GPL v3 (plik `LICENSE`). W paczce s
 - https://github.com/kazuhikoarase/qrcode-generator
 - https://github.com/jpt/barlow
 - https://github.com/google/fonts/tree/main/ofl/sairacondensed
+- https://github.com/pywinrt/pywinrt
 - https://github.com/truckermudgeon/maps
 
 Euro Truck Simulator 2 i American Truck Simulator to znaki towarowe SCS Software. Ten projekt nie jest z nimi powiązany.

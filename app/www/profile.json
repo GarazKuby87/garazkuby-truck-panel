@@ -1,5 +1,5 @@
 {
- "_info": "Klawisze = nazwy z KLAWISZE w serwer.py. Kombinacje jako lista, np. [\"ctrl\", \"insert\"]. typ: przelacznik (stan wl/wyl), cykl (kolejne stany), chwila (jedno klikniecie), trzymaj (wcisniety, dopoki trzymasz palec). ikona: nazwa z IKONY w panel.html. telemetria: stan brany z gry (wtyczka scs-telemetry.dll), klucz z POLA_ETS2 w serwer.py. Pola *_en = wersja angielska. maly: true = mały przycisk; kolejne małe dzielą jedną komórkę siatki. przytrzymaj: ms = akcja dopiero po przytrzymaniu (zabezpieczenie przed przypadkowym puknięciem). staly: true = przycisk zawsze na panelu (nie da się go ukryć). Pozostałe można włączać i wyłączać kołem zębatym w panelu; domyslnie: false = na start ukryty. przypisz: true = akcja nie ma domyślnego klawisza w grze, trzeba go przypisać w Opcje -> Sterowanie. komorka: nazwa = małe przyciski z tą samą nazwą dzielą jedną komórkę. akcja_gry = nazwa akcji w Opcje -> Sterowanie (podpowiedź w menu).",
+ "_info": "Klawisze = nazwy z KLAWISZE w serwer.py. Kombinacje jako lista, np. [\"ctrl\", \"insert\"]. typ: przelacznik (stan wl/wyl), cykl (kolejne stany), chwila (jedno klikniecie), trzymaj (wcisniety, dopoki trzymasz palec). ikona: nazwa z IKONY w panel.html. telemetria: stan brany z gry (wtyczka scs-telemetry.dll), klucz z POLA_ETS2 w serwer.py. Pola *_en = wersja angielska. maly: true = mały przycisk; kolejne małe dzielą jedną komórkę siatki. przytrzymaj: ms = akcja dopiero po przytrzymaniu (zabezpieczenie przed przypadkowym puknięciem). staly: true = przycisk zawsze na panelu (nie da się go ukryć). Pozostałe można włączać i wyłączać kołem zębatym w panelu; domyslnie: false = na start ukryty. przypisz: true = akcja nie ma domyślnego klawisza w grze, trzeba go przypisać w Opcje -> Sterowanie. komorka: nazwa = małe przyciski z tą samą nazwą dzielą jedną komórkę. akcja_gry = nazwa akcji w Opcje -> Sterowanie (podpowiedź w menu). Profil coaches = autobusy (DLC Coaches): przyciski autobusu na wierzchu, telemetria i jednostki z gry, która działa (ETS2 albo ATS). F13/F14 nie ma na zwykłej klawiaturze: w grze kliknij akcję w Sterowaniu i stuknij przycisk na panelu. wierzch: true w sekcji = jej przyciski stoją na początku panelu, przed stałymi.",
  "ets2": {
   "nazwa": "Euro Truck Simulator 2",
   "skrot": "ETS 2",
@@ -501,6 +501,47 @@
       "akcja_gry": "Retarder: zmniejsz / Retarder down"
      }
     ]
+   }
+  ],
+  "radio": [
+   {
+    "id": "wl",
+    "klawisz": [
+     "f8"
+    ],
+    "akcja_gry": "radiotoggle"
+   },
+   {
+    "id": "poprzednia",
+    "klawisz": [
+     "pageup"
+    ],
+    "akcja_gry": "radioprev"
+   },
+   {
+    "id": "nastepna",
+    "klawisz": [
+     "pagedown"
+    ],
+    "akcja_gry": "radionext"
+   },
+   {
+    "id": "ciszej",
+    "klawisz": [
+     "ctrl",
+     "pagedown"
+    ],
+    "akcja_gry": "radiodown",
+    "przypisz": true
+   },
+   {
+    "id": "glosniej",
+    "klawisz": [
+     "ctrl",
+     "pageup"
+    ],
+    "akcja_gry": "radioup",
+    "przypisz": true
    }
   ]
  },
@@ -1006,6 +1047,639 @@
      }
     ]
    }
+  ],
+  "radio": [
+   {
+    "id": "wl",
+    "klawisz": [
+     "f8"
+    ],
+    "akcja_gry": "radiotoggle"
+   },
+   {
+    "id": "poprzednia",
+    "klawisz": [
+     "pageup"
+    ],
+    "akcja_gry": "radioprev"
+   },
+   {
+    "id": "nastepna",
+    "klawisz": [
+     "pagedown"
+    ],
+    "akcja_gry": "radionext"
+   },
+   {
+    "id": "ciszej",
+    "klawisz": [
+     "ctrl",
+     "pagedown"
+    ],
+    "akcja_gry": "radiodown",
+    "przypisz": true
+   },
+   {
+    "id": "glosniej",
+    "klawisz": [
+     "ctrl",
+     "pageup"
+    ],
+    "akcja_gry": "radioup",
+    "przypisz": true
+   }
   ]
+ },
+ "coaches": {
+  "nazwa": "Autobusy (Coaches)",
+  "skrot": "COACHES",
+  "sekcje": [
+   {
+    "tytul": "Autobus",
+    "tytul_en": "Coach",
+    "wierzch": true,
+    "przyciski": [
+     {
+      "id": "drzwi",
+      "ikona": "drzwi",
+      "etykieta": "Drzwi",
+      "etykieta_en": "Doors",
+      "typ": "chwila",
+      "klawisz": [
+       "f13"
+      ],
+      "kolor": "zielony",
+      "staly": true,
+      "przypisz": true,
+      "akcja_gry": "Drzwi wejściowe: otwórz / zamknij / Open and close entrance doors"
+     },
+     {
+      "id": "reczny",
+      "ikona": "reczny",
+      "telemetria": "reczny",
+      "etykieta": "Ręczny",
+      "typ": "przelacznik",
+      "klawisz": [
+       "space"
+      ],
+      "kolor": "czerwony",
+      "etykieta_en": "P-Brake",
+      "przytrzymaj": 600,
+      "staly": true
+     },
+     {
+      "id": "przyklek",
+      "ikona": "dol",
+      "etykieta": "Przyklęk",
+      "etykieta_en": "Kneel",
+      "typ": "trzymaj",
+      "klawisz": [
+       "end"
+      ],
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w dół / Front suspension down"
+     },
+     {
+      "id": "poziom",
+      "ikona": "reset",
+      "etykieta": "Poziom",
+      "etykieta_en": "Level",
+      "typ": "chwila",
+      "klawisz": [
+       "minus"
+      ],
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie: reset / Suspension reset"
+     },
+     {
+      "id": "swiatlo_wnetrza",
+      "ikona": "zarowka",
+      "etykieta": "Światło wnętrza",
+      "etykieta_en": "Interior light",
+      "typ": "chwila",
+      "klawisz": [
+       "f14"
+      ],
+      "kolor": "zolty",
+      "przypisz": true,
+      "akcja_gry": "Oświetlenie kabiny / Cabin light"
+     }
+    ]
+   },
+   {
+    "tytul": "Światła",
+    "przyciski": [
+     {
+      "id": "swiatla",
+      "ikona": "mijania",
+      "telemetria": "swiatla",
+      "etykieta": "Światła",
+      "typ": "cykl",
+      "stany": [
+       "WYŁ",
+       "POSTÓJ",
+       "MIJANIA"
+      ],
+      "klawisz": [
+       "l"
+      ],
+      "etykieta_en": "Lights",
+      "stany_en": [
+       "OFF",
+       "PARKING",
+       "LOW BEAM"
+      ],
+      "staly": true
+     },
+     {
+      "id": "drogowe",
+      "ikona": "drogowe",
+      "telemetria": "drogowe",
+      "etykieta": "Drogowe",
+      "typ": "przelacznik",
+      "klawisz": [
+       "k"
+      ],
+      "kolor": "niebieski",
+      "etykieta_en": "High beam",
+      "staly": true
+     },
+     {
+      "id": "awaryjne",
+      "ikona": "awaryjne",
+      "telemetria": "awaryjne",
+      "etykieta": "Awaryjne",
+      "typ": "przelacznik",
+      "klawisz": [
+       "f"
+      ],
+      "kolor": "czerwony",
+      "migaj": true,
+      "etykieta_en": "Hazards",
+      "staly": true
+     },
+     {
+      "id": "kogut",
+      "ikona": "kogut",
+      "telemetria": "kogut",
+      "etykieta": "Kogut",
+      "typ": "przelacznik",
+      "klawisz": [
+       "o"
+      ],
+      "kolor": "zolty",
+      "migaj": true,
+      "etykieta_en": "Beacon",
+      "staly": true
+     },
+     {
+      "id": "lewy",
+      "ikona": "lewy",
+      "telemetria": "lewy",
+      "etykieta": "Lewy",
+      "typ": "przelacznik",
+      "klawisz": [
+       "lbracket"
+      ],
+      "kolor": "pomaranczowy",
+      "migaj": true,
+      "grupa": "kier",
+      "etykieta_en": "Left",
+      "staly": true
+     },
+     {
+      "id": "prawy",
+      "ikona": "prawy",
+      "telemetria": "prawy",
+      "etykieta": "Prawy",
+      "typ": "przelacznik",
+      "klawisz": [
+       "rbracket"
+      ],
+      "kolor": "pomaranczowy",
+      "migaj": true,
+      "grupa": "kier",
+      "etykieta_en": "Right",
+      "staly": true
+     }
+    ],
+    "tytul_en": "Lights"
+   },
+   {
+    "tytul": "Kabina",
+    "przyciski": [
+     {
+      "id": "zaplon",
+      "ikona": "zaplon",
+      "telemetria": "zaplon",
+      "etykieta": "Zapłon",
+      "typ": "przelacznik",
+      "klawisz": [
+       "backslash"
+      ],
+      "kolor": "pomaranczowy",
+      "etykieta_en": "Ignition",
+      "staly": true
+     },
+     {
+      "id": "silnik",
+      "ikona": "silnik",
+      "telemetria": "silnik",
+      "etykieta": "Silnik",
+      "typ": "przelacznik",
+      "klawisz": [
+       "e"
+      ],
+      "kolor": "zielony",
+      "etykieta_en": "Engine",
+      "staly": true
+     },
+     {
+      "id": "hamulec_silnikowy",
+      "ikona": "hamulec_silnikowy",
+      "telemetria": "hamulec_silnikowy",
+      "etykieta": "Hamulec silnikowy",
+      "typ": "przelacznik",
+      "klawisz": [
+       "j"
+      ],
+      "kolor": "zolty",
+      "etykieta_en": "Engine brake"
+     },
+     {
+      "id": "wycieraczki",
+      "ikona": "wycieraczki",
+      "etykieta": "Wycieraczki",
+      "typ": "cykl",
+      "stany": [
+       "WYŁ",
+       "1",
+       "2",
+       "3"
+      ],
+      "klawisz": [
+       "p"
+      ],
+      "etykieta_en": "Wipers",
+      "stany_en": [
+       "OFF",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     {
+      "id": "kamera",
+      "ikona": "kamera",
+      "etykieta": "Kamera",
+      "typ": "chwila",
+      "klawisz": [
+       "9"
+      ],
+      "etykieta_en": "Camera"
+     }
+    ],
+    "tytul_en": "Cab"
+   },
+   {
+    "tytul": "Tempomat i radio",
+    "kolumny": 3,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "tempomat",
+      "ikona": "tempomat",
+      "telemetria": "tempomat",
+      "etykieta": "Tempomat",
+      "typ": "przelacznik",
+      "klawisz": [
+       "c"
+      ],
+      "kolor": "zielony",
+      "etykieta_en": "Cruise"
+     },
+     {
+      "id": "tempomat_wznow",
+      "ikona": "tempomat",
+      "etykieta": "Wznów",
+      "typ": "chwila",
+      "klawisz": [
+       "slash"
+      ],
+      "etykieta_en": "Resume"
+     },
+     {
+      "id": "radio",
+      "ikona": "radio",
+      "etykieta": "Radio",
+      "typ": "przelacznik",
+      "klawisz": [
+       "f8"
+      ],
+      "kolor": "zielony",
+      "etykieta_en": "Radio"
+     },
+     {
+      "id": "tempomat_plus",
+      "ikona": "plus",
+      "etykieta": "Tempo +",
+      "etykieta_en": "Speed +",
+      "typ": "chwila",
+      "klawisz": [
+       "period"
+      ],
+      "maly": true,
+      "komorka": "tempo",
+      "domyslnie": false,
+      "akcja_gry": "Tempomat: zwiększ / Cruise control +"
+     },
+     {
+      "id": "tempomat_minus",
+      "ikona": "minus",
+      "etykieta": "Tempo −",
+      "etykieta_en": "Speed −",
+      "typ": "chwila",
+      "klawisz": [
+       "comma"
+      ],
+      "maly": true,
+      "komorka": "tempo",
+      "domyslnie": false,
+      "akcja_gry": "Tempomat: zmniejsz / Cruise control -"
+     }
+    ],
+    "tytul_en": "Cruise & radio"
+   },
+   {
+    "tytul": "Zawieszenie",
+    "tytul_en": "Suspension",
+    "kolumny": 2,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "zaw_przod_gora",
+      "ikona": "gora",
+      "etykieta": "Przód",
+      "etykieta_en": "Front",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num1"
+      ],
+      "maly": true,
+      "komorka": "przod",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w górę / Front suspension up"
+     },
+     {
+      "id": "zaw_przod_dol",
+      "ikona": "dol",
+      "etykieta": "Przód",
+      "etykieta_en": "Front",
+      "typ": "trzymaj",
+      "klawisz": [
+       "end"
+      ],
+      "maly": true,
+      "komorka": "przod",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie przednie w dół / Front suspension down"
+     },
+     {
+      "id": "zaw_tyl_gora",
+      "ikona": "gora",
+      "etykieta": "Tył",
+      "etykieta_en": "Rear",
+      "typ": "trzymaj",
+      "klawisz": [
+       "insert"
+      ],
+      "maly": true,
+      "komorka": "tyl",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie tylne w górę / Rear suspension up"
+     },
+     {
+      "id": "zaw_tyl_dol",
+      "ikona": "dol",
+      "etykieta": "Tył",
+      "etykieta_en": "Rear",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num2"
+      ],
+      "maly": true,
+      "komorka": "tyl",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie tylne w dół / Rear suspension down"
+     },
+     {
+      "id": "zaw_reset",
+      "ikona": "reset",
+      "etykieta": "Reset",
+      "etykieta_en": "Reset",
+      "typ": "chwila",
+      "klawisz": [
+       "minus"
+      ],
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Zawieszenie: reset / Suspension reset"
+     }
+    ]
+   },
+   {
+    "tytul": "Szyby",
+    "tytul_en": "Windows",
+    "kolumny": 2,
+    "kolumny_poziomo": 1,
+    "przyciski": [
+     {
+      "id": "szyba_lewa_dol",
+      "ikona": "dol",
+      "etykieta": "Lewa",
+      "etykieta_en": "Left",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num0"
+      ],
+      "maly": true,
+      "komorka": "lewa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Lewe okno: otwórz / Left window open"
+     },
+     {
+      "id": "szyba_lewa_gora",
+      "ikona": "gora",
+      "etykieta": "Lewa",
+      "etykieta_en": "Left",
+      "typ": "trzymaj",
+      "klawisz": [
+       "num3"
+      ],
+      "maly": true,
+      "komorka": "lewa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Lewe okno: zamknij / Left window close"
+     },
+     {
+      "id": "szyba_prawa_dol",
+      "ikona": "dol",
+      "etykieta": "Prawa",
+      "etykieta_en": "Right",
+      "typ": "trzymaj",
+      "klawisz": [
+       "f1"
+      ],
+      "maly": true,
+      "komorka": "prawa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Prawe okno: otwórz / Right window open"
+     },
+     {
+      "id": "szyba_prawa_gora",
+      "ikona": "gora",
+      "etykieta": "Prawa",
+      "etykieta_en": "Right",
+      "typ": "trzymaj",
+      "klawisz": [
+       "numplus"
+      ],
+      "maly": true,
+      "komorka": "prawa",
+      "domyslnie": false,
+      "przypisz": true,
+      "akcja_gry": "Prawe okno: zamknij / Right window close"
+     }
+    ]
+   },
+   {
+    "tytul": "Dodatki",
+    "tytul_en": "Extras",
+    "kolumny": 2,
+    "przyciski": [
+     {
+      "id": "os",
+      "ikona": "os",
+      "etykieta": "Oś",
+      "etykieta_en": "Lift axle",
+      "typ": "chwila",
+      "klawisz": [
+       "u"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Podnieś/opuść oś / Lift axle"
+     },
+     {
+      "id": "blokada",
+      "ikona": "blokada",
+      "etykieta": "Blokada mostu",
+      "etykieta_en": "Diff lock",
+      "typ": "chwila",
+      "klawisz": [
+       "v"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Blokada mechanizmu różnicowego / Differential lock"
+     },
+     {
+      "id": "klakson",
+      "ikona": "klakson",
+      "etykieta": "Klakson",
+      "etykieta_en": "Horn",
+      "typ": "trzymaj",
+      "klawisz": [
+       "h"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Klakson / Horn"
+     },
+     {
+      "id": "pneumatyczny",
+      "ikona": "klakson",
+      "etykieta": "Pneumatyczny",
+      "etykieta_en": "Air horn",
+      "typ": "trzymaj",
+      "klawisz": [
+       "n"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Klakson pneumatyczny / Air horn"
+     },
+     {
+      "id": "retarder_plus",
+      "ikona": "plus",
+      "etykieta": "Retarder +",
+      "etykieta_en": "Retarder +",
+      "typ": "chwila",
+      "klawisz": [
+       "semicolon"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Retarder: zwiększ / Retarder up"
+     },
+     {
+      "id": "retarder_minus",
+      "ikona": "minus",
+      "etykieta": "Retarder −",
+      "etykieta_en": "Retarder −",
+      "typ": "chwila",
+      "klawisz": [
+       "apostrophe"
+      ],
+      "domyslnie": false,
+      "akcja_gry": "Retarder: zmniejsz / Retarder down"
+     }
+    ]
+   }
+  ],
+  "radio": [
+   {
+    "id": "wl",
+    "klawisz": [
+     "f8"
+    ],
+    "akcja_gry": "radiotoggle"
+   },
+   {
+    "id": "poprzednia",
+    "klawisz": [
+     "pageup"
+    ],
+    "akcja_gry": "radioprev"
+   },
+   {
+    "id": "nastepna",
+    "klawisz": [
+     "pagedown"
+    ],
+    "akcja_gry": "radionext"
+   },
+   {
+    "id": "ciszej",
+    "klawisz": [
+     "ctrl",
+     "pagedown"
+    ],
+    "akcja_gry": "radiodown",
+    "przypisz": true
+   },
+   {
+    "id": "glosniej",
+    "klawisz": [
+     "ctrl",
+     "pageup"
+    ],
+    "akcja_gry": "radioup",
+    "przypisz": true
+   }
+  ],
+  "nazwa_en": "Coaches"
  }
 }

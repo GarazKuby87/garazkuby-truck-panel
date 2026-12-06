@@ -126,6 +126,7 @@ const TEKSTY = {
     blokuje: "Windows blokuje program", napraw: "Napraw",
     inne: "Telefon nie łączy się z tym adresem? Ten komputer ma też:",
     wersja: "wersja", uac: "Windows zapyta „Czy zezwolić…”: kliknij Tak. Stan odświeży się za kilka sekund.",
+    uac_nie: "Windows nie dał zgody (kliknięte „Nie” albo konto bez uprawnień administratora). Kliknij jeszcze raz i wybierz Tak, albo uruchom panel jako administrator.",
     k1: "Gra", k1_opis: "Panel sam szuka ETS 2 i ATS (Steam, inne sklepy, wszystkie dyski). Wystarczy jedna z gier. <b>Nie znalazł?</b> Kliknij <b>Wskaż folder</b> albo po prostu uruchom grę na chwilę: panel odczyta, skąd się włączyła.",
     k2: "Wtyczka do gry", k2_opis: "Dzięki niej panel widzi prędkość, paliwo, trasę i stan świateł. <b>Gra musi być wyłączona.</b> Kliknij <b>Zainstaluj</b> przy swojej grze.",
     k3: "Zapora Windows", k3_opis: "Bez tego Windows zwykle blokuje telefon. Kliknij <b>Dodaj regułę</b>, potem w okienku Windows <b>Tak</b>. Reguła wpuszcza tylko urządzenia z Twojej sieci domowej.",
@@ -133,7 +134,7 @@ const TEKSTY = {
     k5: "Graj", k5_opis: "Uruchom grę. Za <b>pierwszym</b> razem gra pokaże okienko o zaawansowanym SDK: kliknij <b>OK</b> (to nasza wtyczka). Panel sam przełączy się na ETS 2 albo ATS. Przyciski działają, gdy <b>okno gry jest aktywne</b> (kliknij w grę).",
     gra_status: "Gra", dziala: "działa", czekam: "czekam na grę",
     klawisze: "Jednorazowo: przypisz kilka klawiszy w grze",
-    klawisze_opis: "Większość przycisków używa domyślnych klawiszy gry. Tych kilku akcji gra domyślnie nie ma: w grze wejdź w <b>Opcje → Sterowanie</b>, znajdź akcję i przypisz klawisz. Zawieszenie i szyby tylko, jeśli włączysz je w panelu kołem zębatym ⚙.",
+    klawisze_opis: "Większość przycisków używa domyślnych klawiszy gry. Tych kilku akcji gra domyślnie nie ma: w grze wejdź w <b>Opcje → Sterowanie</b>, znajdź akcję i przypisz klawisz. Zawieszenie i szyby tylko, jeśli włączysz je w panelu w menu Dostosuj.",
     tabela: [["Przycisk w panelu", "Akcja w grze", "Klawisz"],
              ["Zapłon", "Elektryka / zapłon", "<kbd>\\</kbd> (nad Enterem)"], ["Hamulec silnikowy", "Hamulec silnikowy: przełącz", "<kbd>J</kbd>"],
              ["Kamera", "Przełączanie kamer", "<kbd>9</kbd>"], ["Wznów", "Tempomat: wznów", "<kbd>/</kbd>"], ["Radio", "Radio", "<kbd>F8</kbd>"],
@@ -141,7 +142,11 @@ const TEKSTY = {
              ["Zawieszenie tył ▲ ▼", "Zawieszenie tylne w górę / w dół", "<kbd>Insert</kbd> <kbd>Num 2</kbd>"],
              ["Zawieszenie reset", "Zawieszenie: reset", "<kbd>-</kbd>"],
              ["Szyba lewa ▼ ▲", "Lewe okno: otwórz / zamknij", "<kbd>Num 0</kbd> <kbd>Num 3</kbd>"],
-             ["Szyba prawa ▼ ▲", "Prawe okno: otwórz / zamknij", "<kbd>F1</kbd> <kbd>Num +</kbd>"]],
+             ["Szyba prawa ▼ ▲", "Prawe okno: otwórz / zamknij", "<kbd>F1</kbd> <kbd>Num +</kbd>"],
+             ["COACHES: Drzwi", "Otwieranie i zamykanie drzwi wejściowych", "<kbd>F13</kbd> *"],
+             ["COACHES: Światło wnętrza", "Oświetlenie kabiny", "<kbd>F14</kbd> *"],
+             ["COACHES: Przyklęk / Poziom", "Zawieszenie przednie w dół / reset", "<kbd>End</kbd> <kbd>-</kbd>"],
+             ["* F13 i F14 nie ma na klawiaturze", "W grze kliknij pole akcji, a potem stuknij ten przycisk na panelu: panel sam wciśnie klawisz.", ""]],
     problemy: "Coś nie działa?",
     faq: [["Strona na telefonie ładuje się i kończy „przekroczeniem czasu”", "Telefon nie dociera do komputera. Po kolei: 1) przy zaporze ma być „gotowe”; jeśli jest „Windows blokuje program”, kliknij Napraw. 2) Masz antywirusa z własną zaporą (ESET, Norton, Bitdefender, Kaspersky, Avast, AVG)? Zezwól w nim na TruckPanel.exe albo port z adresu. 3) Wyłącz VPN na komputerze i telefonie. 4) Spróbuj innego adresu spod kodu QR. 5) Telefon nie może być w sieci gościnnej; niektóre routery mają też „izolację klientów” (AP isolation), trzeba ją wyłączyć. Test: otwórz adres spod kodu QR w przeglądarce na tym komputerze, jeśli działa tutaj, a na telefonie nie, to winna jest sieć albo zapora."],
           ["Telefon nie otwiera panelu", "Sprawdź, czy telefon jest w tym samym Wi-Fi i czy reguła zapory ma status „gotowe”. Sieć gościnna w routerze często blokuje połączenia między urządzeniami."],
@@ -162,6 +167,7 @@ const TEKSTY = {
     blokuje: "Windows blocks the program", napraw: "Fix",
     inne: "Phone can't reach this address? This PC also has:",
     wersja: "version", uac: "Windows will ask “Do you want to allow…”: click Yes. Status refreshes in a few seconds.",
+    uac_nie: "Windows didn't allow it (“No” was clicked or the account has no admin rights). Click again and choose Yes, or run the panel as administrator.",
     k1: "Game", k1_opis: "The panel looks for ETS 2 and ATS by itself (Steam, other stores, all drives). One of the games is enough. <b>Not found?</b> Click <b>Choose folder</b> or simply start the game for a moment: the panel reads where it runs from.",
     k2: "Game plugin", k2_opis: "It lets the panel see speed, fuel, route and lights. <b>The game must be closed.</b> Click <b>Install</b> next to your game.",
     k3: "Windows Firewall", k3_opis: "Without it Windows usually blocks your phone. Click <b>Add rule</b>, then <b>Yes</b> in the Windows prompt. The rule only lets in devices from your home network.",
@@ -169,7 +175,7 @@ const TEKSTY = {
     k5: "Play", k5_opis: "Start the game. The <b>first</b> time it shows a prompt about the advanced SDK: click <b>OK</b> (that's our plugin). The panel switches to ETS 2 or ATS by itself. Buttons work while the <b>game window is active</b> (click the game).",
     gra_status: "Game", dziala: "running", czekam: "waiting for the game",
     klawisze: "One time: bind a few keys in the game",
-    klawisze_opis: "Most buttons use the game's default keys. These few actions have no default key: in the game open <b>Options → Controls</b>, find the action and bind the key. Suspension and windows only if you turn them on in the panel with the gear ⚙.",
+    klawisze_opis: "Most buttons use the game's default keys. These few actions have no default key: in the game open <b>Options → Controls</b>, find the action and bind the key. Suspension and windows only if you turn them on in the panel under Customize.",
     tabela: [["Panel button", "Game action", "Key"],
              ["Ignition", "Electricity / ignition", "<kbd>\\</kbd> (above Enter)"], ["Engine brake", "Engine brake toggle", "<kbd>J</kbd>"],
              ["Camera", "Cycle cameras", "<kbd>9</kbd>"], ["Resume", "Cruise control resume", "<kbd>/</kbd>"], ["Radio", "Radio", "<kbd>F8</kbd>"],
@@ -177,7 +183,11 @@ const TEKSTY = {
              ["Suspension rear ▲ ▼", "Rear suspension up / down", "<kbd>Insert</kbd> <kbd>Num 2</kbd>"],
              ["Suspension reset", "Suspension reset", "<kbd>-</kbd>"],
              ["Left window ▼ ▲", "Left window open / close", "<kbd>Num 0</kbd> <kbd>Num 3</kbd>"],
-             ["Right window ▼ ▲", "Right window open / close", "<kbd>F1</kbd> <kbd>Num +</kbd>"]],
+             ["Right window ▼ ▲", "Right window open / close", "<kbd>F1</kbd> <kbd>Num +</kbd>"],
+             ["COACHES: Doors", "Open and close entrance doors", "<kbd>F13</kbd> *"],
+             ["COACHES: Interior light", "Cabin light", "<kbd>F14</kbd> *"],
+             ["COACHES: Kneel / Level", "Front suspension down / reset", "<kbd>End</kbd> <kbd>-</kbd>"],
+             ["* F13 and F14 aren't on your keyboard", "In the game click the action's key field, then tap that button on the panel: the panel presses the key for you.", ""]],
     problemy: "Something not working?",
     faq: [["The page on the phone loads and ends with “timed out”", "The phone can't reach the PC. In order: 1) the firewall row must say “ready”; if it says “Windows blocks the program”, click Fix. 2) Antivirus with its own firewall (ESET, Norton, Bitdefender, Kaspersky, Avast, AVG)? Allow TruckPanel.exe or the port in it. 3) Turn off VPN on the PC and the phone. 4) Try another address listed under the QR code. 5) The phone must not be on a guest network; some routers also have “client/AP isolation”, turn it off. Test: open the QR address in a browser on this PC. If it works here but not on the phone, the network or a firewall is to blame."],
           ["The phone can't open the panel", "Check the phone is on the same Wi-Fi and the firewall rule says “ready”. Guest networks often block devices from talking to each other."],
@@ -258,9 +268,10 @@ async function wskaz(gra, btn) {
   odswiez();
 }
 async function zapora() {
-  await fetch("/zapora", { method: "POST", body: "{}" });
-  $("komunikat").textContent = t("uac");
-  setTimeout(odswiez, 4000); setTimeout(odswiez, 10000);
+  let ok = true;
+  try { ok = (await (await fetch("/zapora", { method: "POST", body: "{}" })).json()).ok; } catch (e) {}
+  $("komunikat").textContent = ok ? t("uac") : t("uac_nie");
+  for (const ms of [3000, 6000, 10000, 15000, 25000]) setTimeout(odswiez, ms);
 }
 for (const b of $("jezyki").children) b.onclick = () => { jezyk = b.dataset.j; try { localStorage.setItem("jezyk", jezyk); } catch (e) {} rysuj(); };
 odswiez(); setInterval(odswiez, 5000);

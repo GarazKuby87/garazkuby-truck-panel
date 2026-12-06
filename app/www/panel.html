@@ -10,34 +10,25 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <title>Truck Panel</title>
 <style>
-  /* Garażowy klimat, ale spokojnie: grafit, ciepła rdza jako akcent, cienka taśma ostrzegawcza.
-     Bez chromu i neonów. Kolor pojawia się dopiero wtedy, gdy coś jest włączone: wtedy świeci cały przycisk. */
+  /* v0.1.3: jeden ekran bez przełączania (przyciski, GPS pionowy, kafle, multimedia, rozglądanie) + menu „Dostosuj”.
+     Garażowy klimat, ale spokojnie: grafit, ciepła rdza jako akcent, cienka taśma ostrzegawcza.
+     Kolor pojawia się dopiero wtedy, gdy coś jest włączone (albo gdy gracz sam nada przyciskowi kolor). */
   :root {
-    --tlo: #121212;
-    --plyta: #1c1c1c;
-    --plyta-2: #232323;
-    --rama: #2f2f2f;
-    --rama-jasna: #3d3d3d;
-    --akcent: #d0742f;        /* rdza */
-    --tekst: #ecebe8;
-    --tekst-szary: #9a9893;
-    --tekst-ciemny: #6c6a66;
-    --nieb: #3fb6ff;
-    --zolty: #ffcc33;
-    --zielony: #3ddc6f;
-    --czerwony: #ff4438;
-    --pomaranczowy: #ff9a1f;
+    --tlo: #121212; --plyta: #1c1c1c; --plyta-2: #232323; --rama: #2f2f2f; --rama-jasna: #3d3d3d;
+    --akcent: #d0742f; --tekst: #ecebe8; --tekst-szary: #9a9893; --tekst-ciemny: #6c6a66;
+    --nieb: #3fb6ff; --zolty: #ffcc33; --zielony: #3ddc6f; --czerwony: #ff4438; --pomaranczowy: #ff9a1f; --bialy: #d9d9d9;
     --font: "Barlow Semi Condensed", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", sans-serif;
     --liczby: "Saira Condensed", "Roboto Condensed", "sans-serif-condensed", sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--tlo); color: var(--tekst); font-family: var(--font); }
   html { height: 100%; overflow: hidden; }
-  /* Skalowanie: układ liczony zawsze dla ekranu wzorcowego (--vw/--vh), a całość powiększana o --z (skrypt w <head>). */
+  /* Skalowanie: układ liczony dla ekranu wzorcowego (--vw/--vh), całość powiększana o --z (skrypt w <head>). */
   body { width: calc(var(--vw, 1vw) * 100); height: calc(var(--vh, 1vh) * 100); zoom: var(--z, 1); }
   body { display: flex; flex-direction: column; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation;
          background: radial-gradient(ellipse at 15% -10%, rgba(208,116,47,.13), transparent 55%), var(--tlo); }
-  button { font-family: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
 
   header { display: flex; align-items: center; gap: 14px; padding: 10px 14px 8px; }
   .marka { display: flex; flex-direction: column; line-height: .95; white-space: nowrap; }
@@ -51,61 +42,38 @@
   .miejsce span { font: 500 17px var(--font); color: var(--tekst-szary); overflow: hidden; text-overflow: ellipsis; }
   .prawa { display: flex; gap: 6px; margin-left: auto; flex: none; }
   .wybor { display: flex; border: 1px solid var(--rama-jasna); border-radius: 8px; overflow: hidden; }
-  .wybor button { font: 700 15px var(--font); letter-spacing: 1px; color: var(--tekst-szary); background: var(--plyta);
-                  border: 0; padding: 0 12px; height: 40px; }
+  .wybor button { font: 700 15px var(--font); letter-spacing: 1px; color: var(--tekst-szary); background: var(--plyta); border: 0; padding: 0 12px; height: 40px; }
   .wybor button + button { border-left: 1px solid var(--rama-jasna); }
   .wybor button.aktywna { color: #111; background: var(--akcent); }
-  .ikona-btn { font-size: 19px; width: 42px; height: 42px; padding: 0; background: var(--plyta); color: var(--tekst);
-               border: 1px solid var(--rama-jasna); border-radius: 8px; }
-  .tasma { height: 4px; flex: none; opacity: .7;
-           background: repeating-linear-gradient(-45deg, var(--zolty) 0 10px, #141414 10px 20px); }
+  .ikona-btn { font-size: 19px; width: 42px; height: 42px; padding: 0; background: var(--plyta); color: var(--tekst); border: 1px solid var(--rama-jasna); border-radius: 8px; }
+  .tasma { height: 4px; flex: none; opacity: .7; background: repeating-linear-gradient(-45deg, var(--zolty) 0 10px, #141414 10px 20px); }
+  body.pion .miejsce span, body.pion .marka span { display: none; }
 
-  main { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 10px 14px; min-height: 0; }
-  #przyciski { flex: 0 0 44%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  #przyciski section { flex: var(--wiersze); }
-  section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-  section > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px;
-                 font: 600 13px var(--font); letter-spacing: 3px; text-transform: uppercase; color: var(--tekst-szary); }
-  section > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--rama-jasna), transparent); }
-  .siatka { display: grid; gap: 10px; flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
-  @media (orientation: landscape) {
-    #przyciski { flex-direction: row; gap: 14px; }
-    #przyciski section { flex: var(--kolumny); }
-  }
-  @media (orientation: portrait) {
-    #przyciski { flex: 1 1 0; gap: 6px; }
-    /* nagłówek sekcji ma stałą wysokość, reszta dzielona po równo na rzędy przycisków */
-    #przyciski section { flex: var(--wiersze) 1 22px; }
-    main { gap: 8px; }
-    .siatka { gap: 7px; }
-    #klaster { gap: 8px; }
-    .kafel h3 { font-size: 12px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  }
+  /* ---- układ: siatka liczona w skrypcie (uklad()) ---- */
+  main { flex: 1; min-height: 0; padding: 10px 14px; display: grid; gap: 10px; }
+  #przyciski { grid-area: prz; min-width: 0; min-height: 0; display: flex; }
+  #siatka { flex: 1; min-height: 0; display: grid; gap: 8px; grid-template-columns: repeat(var(--kol, 5), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 
   /* ---- przycisk: spokojna płytka; włączony = cały świeci kolorem kontrolki ---- */
-  .przycisk {
-    --k: var(--zielony);
-    position: relative; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 0; overflow: hidden;
-    padding: 4px 14px; border-radius: 10px; background: var(--plyta-2); border: 1px solid var(--rama-jasna);
+  .przycisk { --k: var(--zielony);
+    position: relative; display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; min-height: 0; overflow: hidden;
+    padding: 3px 12px; border-radius: 10px; background: var(--plyta-2); border: 1px solid var(--rama-jasna);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 2px 0 #0a0a0a;
-    color: var(--tekst); font: 600 19px var(--font); letter-spacing: .5px; text-transform: uppercase;
-    transition: transform .05s, background .15s, box-shadow .15s;
-  }
+    color: var(--tekst); font: 600 var(--fs, 18px) var(--font); letter-spacing: .5px; text-transform: uppercase;
+    transition: transform .05s, background .15s, box-shadow .15s; }
   .przycisk.wcisniety { transform: translateY(2px); box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
   .opis { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.1; }
-  .stan { font: 600 12px var(--font); letter-spacing: 2px; color: var(--tekst-ciemny); }
-  .stan:empty { display: none; }
-  /* długie etykiety (np. HAMULEC SILNIKOWY) w dwóch liniach: mniejsze, żeby stan WŁ/WYŁ się nie ucinał */
-  .dlugi .opis > div:first-child { font-size: .84em; line-height: 1; }
-  .ikona { width: 30px; height: 30px; flex: none; color: var(--tekst-szary);
+  .opis > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dlugi .opis > div:first-child { white-space: normal; font-size: .84em; line-height: 1; }
+  .stan { font: 600 11px var(--font); letter-spacing: 2px; color: var(--tekst-ciemny); }
+  .stan:empty, .bez-stanu .stan { display: none; }
+  .ikona { width: var(--is, 26px); height: var(--is, 26px); flex: none; color: var(--tekst-szary);
            fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .ikona .pelna { fill: currentColor; stroke: none; }
   .ikona text { fill: currentColor; stroke: none; font: 800 7.5px var(--font); text-anchor: middle; }
-  .przycisk.wl {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--k) 78%, #000), color-mix(in srgb, var(--k) 52%, #000));
+  .przycisk.wl { background: linear-gradient(180deg, color-mix(in srgb, var(--k) 78%, #000), color-mix(in srgb, var(--k) 52%, #000));
     border-color: var(--k); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--k) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
-  }
+    box-shadow: 0 0 16px color-mix(in srgb, var(--k) 50%, transparent), inset 0 1px 0 rgba(255,255,255,.25); }
   .wl .ikona { color: #fff; filter: drop-shadow(0 0 4px rgba(255,255,255,.7)); }
   .wl .stan { color: rgba(255,255,255,.85); }
   .przycisk.wl.migaj { animation: miganie .8s steps(1) infinite; }
@@ -116,136 +84,257 @@
                             background: var(--k); transform-origin: left; animation: laduj var(--czas, 600ms) linear forwards; }
   .przycisk.chwila.laduje::after { background: var(--akcent); }
   @keyframes laduj { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .mini { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; min-height: 0; min-width: 0; }
-  .mini .przycisk { gap: 5px; padding: 3px 7px; font-size: 14px; letter-spacing: 0; }
-  .mini .ikona { width: 21px; height: 21px; }
-  .mini .opis > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* „zawsze w kolorze”: przycisk ma swój kolor także wyłączony (spokojniej), włączony świeci jak zwykle */
+  .przycisk.pelny:not(.wl) { background: linear-gradient(180deg, color-mix(in srgb, var(--k) 34%, #1a1a1a), color-mix(in srgb, var(--k) 22%, #151515));
+    border-color: color-mix(in srgb, var(--k) 70%, #000); }
+  .przycisk.pelny.chwila:not(.wl), .przycisk.pelny.trzymaj:not(.wl) { border-left-color: var(--k); }
+  .przycisk.pelny:not(.wl) .ikona { color: color-mix(in srgb, var(--k) 70%, #fff); }
+  .przycisk.pelny:not(.wl) .stan { color: color-mix(in srgb, var(--k) 45%, #bbb); }
+  .przycisk.wlasny { border-style: dashed; border-left-style: solid; }
+  .ciasno .przycisk { gap: 7px; padding: 3px 8px; letter-spacing: 0; }
+  .ciasno .przycisk.chwila, .ciasno .przycisk.trzymaj { padding-left: 6px; }
+  .mini { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; min-height: 0; min-width: 0; }
+  .mini .przycisk { gap: 5px; padding: 3px 7px; font-size: calc(var(--fs, 18px) * .8); letter-spacing: 0; }
+  .mini .ikona { width: calc(var(--is, 26px) * .8); height: calc(var(--is, 26px) * .8); }
   .mini .stan { font-size: 10px; letter-spacing: 1px; }
-  /* gęsto = dużo dodatków z koła zębatego: poziomo dwa rzędy sekcji, przyciski zajmują więcej wysokości */
-  .rzad-sekcji { flex: 1; display: flex; gap: 14px; min-height: 0; }
-  .rzad-sekcji section { flex: var(--kolumny); }
-  @media (orientation: landscape) { .gesto #przyciski { flex: 0 0 53%; flex-direction: column; gap: 8px; } .gesto main { gap: 10px; } }
-  .gesto .przycisk { gap: 8px; padding: 3px 10px; font-size: 16px; }
-  .gesto .ikona { width: 24px; height: 24px; }
-  .gesto section > h2 { margin-bottom: 4px; }
-  .gesto .siatka { gap: 7px; }
-  .gesto .mini { gap: 4px; }
-  .gesto .mini .przycisk { gap: 4px; padding: 2px 5px; }
-  .gesto .mini .ikona { width: 18px; height: 18px; }
-  .gesto .mini .stan { display: none; }
-  /* gęsto: kafle z danymi trochę ciaśniej, żeby nic się nie ucinało */
-  .gesto #klaster { gap: 8px; }
-  .gesto .kafel { padding: 6px 12px; }
-  .gesto .kafel .duza { font-size: clamp(24px, calc(var(--u, 1vmin) * 5.4), 58px); }
-  .gesto .kafel .male { font-size: clamp(12px, calc(var(--u, 1vmin) * 2.1), 17px); }
-  .gesto .pasek-wsk { margin: 4px 0 2px; height: 6px; }
-  .gesto .silnik-wartosci div { font-size: clamp(16px, calc(var(--u, 1vmin) * 3.1), 32px); }
-  .gesto .znak { width: clamp(36px, calc(var(--u, 1vmin) * 6.6), 64px); }
-  .gesto .gps .km { font-size: clamp(34px, calc(var(--u, 1vmin) * 8.4), 96px); }
-  .gesto .gps .cel { font-size: clamp(20px, calc(var(--u, 1vmin) * 3.8), 40px); }
-  .gesto .gps .wiersze { gap: 2px 12px; }
-  @media (orientation: portrait) { .gesto .przycisk:not(.cykl) .stan { display: none; } .gesto .przycisk { font-size: 15px; } }
-  .kolor-czerwony { --k: var(--czerwony); } .kolor-niebieski { --k: var(--nieb); }
-  .kolor-zolty { --k: var(--zolty); } .kolor-zielony { --k: var(--zielony); } .kolor-pomaranczowy { --k: var(--pomaranczowy); }
+  .kolor-czerwony { --k: var(--czerwony); } .kolor-niebieski { --k: var(--nieb); } .kolor-zolty { --k: var(--zolty); }
+  .kolor-zielony { --k: var(--zielony); } .kolor-pomaranczowy { --k: var(--pomaranczowy); } .kolor-bialy { --k: var(--bialy); }
 
-  /* ---- klaster: GPS + deska ---- */
-  #klaster { flex: 1; display: grid; min-height: 0; gap: 10px; grid-template-columns: 1.9fr 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  @media (orientation: portrait) {
-    #klaster { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto 1fr 1fr; flex: 1.2 1 0; }
-    #klaster .gps { grid-column: 1 / -1; grid-row: auto; }
-  }
-  .kafel { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 12px; padding: 10px 14px;
-           display: flex; flex-direction: column; background: var(--plyta); border: 1px solid var(--rama);
-           border-top: 3px solid var(--rama-jasna); }
+  /* ---- kafle ---- */
+  .kafel { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 12px; padding: 9px 13px;
+           display: flex; flex-direction: column; background: var(--plyta); border: 1px solid var(--rama); border-top: 3px solid var(--rama-jasna); }
   .kafel > * { flex-shrink: 0; }
-  .kafel h3 { margin: 0; font: 600 13px var(--font); letter-spacing: 2.5px; text-transform: uppercase; color: var(--tekst-szary); }
-  .kafel .duza { font: 700 clamp(28px, calc(var(--u, 1vmin) * 6.6), 70px) / 1 var(--liczby); font-variant-numeric: tabular-nums; margin-top: auto; white-space: nowrap; }
+  .kafel h3 { margin: 0; font: 600 12px var(--font); letter-spacing: 2.5px; text-transform: uppercase; color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kafel .duza { font: 700 clamp(26px, calc(var(--u, 1vmin) * 6.2), 64px) / 1 var(--liczby); font-variant-numeric: tabular-nums; margin-top: auto; white-space: nowrap; }
   .kafel .duza small { font-size: .38em; font-weight: 500; color: var(--tekst-szary); margin-left: 4px; letter-spacing: 1px; }
-  .kafel .male { font: 500 clamp(13px, calc(var(--u, 1vmin) * 2.3), 19px) / 1.3 var(--font); color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kafel .male { font: 500 clamp(12px, calc(var(--u, 1vmin) * 2.2), 18px) / 1.3 var(--font); color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kafel .male b { color: var(--tekst); font-family: var(--liczby); font-weight: 700; }
   .kafel .male small { color: var(--tekst-ciemny); }
-  .pasek-wsk { height: 7px; border-radius: 4px; background: #2a2a2a; margin: 8px 0 4px; overflow: hidden; }
-  .pasek-wsk i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--zielony); transition: width .4s; }
+  .pasek-wsk { height: 6px; border-radius: 3px; background: #2a2a2a; margin: 6px 0 3px; overflow: hidden; }
+  .pasek-wsk i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--zielony); transition: width .4s; }
   .kafel.ostrzezenie { border-top-color: var(--zolty); } .kafel.ostrzezenie .duza { color: var(--zolty); }
   .kafel.alarm { border-top-color: var(--czerwony); border-color: var(--czerwony); animation: alarm 1s steps(1) infinite; }
   .kafel.alarm .duza { color: var(--czerwony); }
   @keyframes alarm { 50% { border-color: var(--rama); } }
   .ok { color: var(--zielony) !important; } .zle { color: var(--czerwony) !important; }
+  #kafle { grid-area: kaf; min-width: 0; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(var(--kk, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 
-  .gps { grid-row: 1 / 3; border-top-color: var(--akcent); }
+  /* GPS pionowy */
+  .gps { grid-area: gps; border-top-color: var(--akcent); }
   .gps h3 { color: var(--akcent); }
-  .gps .cel { font: 700 clamp(22px, calc(var(--u, 1vmin) * 4.4), 46px) / 1.05 var(--liczby); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gps .firma { font: 500 clamp(14px, calc(var(--u, 1vmin) * 2.6), 22px) var(--font); color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gps .km { font: 700 clamp(40px, calc(var(--u, 1vmin) * 10), 110px) / .95 var(--liczby); color: var(--zolty); white-space: nowrap; }
+  .gps .cel { font: 700 clamp(22px, calc(var(--u, 1vmin) * 4.6), 40px) / 1.05 var(--liczby); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gps .firma { font: 500 clamp(13px, calc(var(--u, 1vmin) * 2.5), 20px) var(--font); color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gps .km { font: 700 clamp(40px, calc(var(--u, 1vmin) * 11), 96px) / .95 var(--liczby); color: var(--zolty); white-space: nowrap; margin-top: auto; }
   .gps .km small { font-size: .3em; color: var(--tekst-szary); margin-left: 6px; }
-  .gps .czas { font: 700 clamp(16px, calc(var(--u, 1vmin) * 3), 30px) var(--liczby); }
+  .gps .czas { font: 700 clamp(16px, calc(var(--u, 1vmin) * 3), 26px) var(--liczby); margin: 2px 0 10px; }
+  .gps .czas span { display: block; font: 500 clamp(12px, calc(var(--u, 1vmin) * 2.2), 17px) var(--font); color: var(--tekst-szary); }
+  .gps .wiersze { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; }
+  .gps .wiersze span:nth-child(odd) { color: var(--tekst-szary); font: 500 12px var(--font); letter-spacing: 1px; text-transform: uppercase; align-self: center; }
+  .gps .wiersze span:nth-child(even) { font: 700 clamp(14px, calc(var(--u, 1vmin) * 2.5), 19px) var(--liczby); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gps .pasek-wsk i { background: var(--akcent); }
-  .gps .srodek { display: flex; align-items: flex-end; gap: 22px; margin-top: auto; min-width: 0; }
-  .gps .srodek > div:first-child { flex: none; }
-  .gps .wiersze { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; flex: 1; min-width: 0; padding-bottom: 4px; }
-  .gps .wiersze span:nth-child(odd) { color: var(--tekst-szary); font: 500 clamp(12px, calc(var(--u, 1vmin) * 2.1), 17px) var(--font); letter-spacing: 1px; text-transform: uppercase; align-self: center; }
-  .gps .wiersze span:nth-child(even) { font: 700 clamp(14px, calc(var(--u, 1vmin) * 2.6), 22px) var(--liczby); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gps .pusto { margin: auto 0; font: 600 clamp(18px, calc(var(--u, 1vmin) * 3.4), 30px) var(--font); color: var(--tekst-szary); }
+  .gps .pusto { margin: auto 0; font: 600 clamp(17px, calc(var(--u, 1vmin) * 3.2), 26px) var(--font); color: var(--tekst-szary); }
+  body.pion .gps .km { font-size: clamp(36px, calc(var(--u, 1vmin) * 10), 80px); }
 
-  .predkosc .rzad { display: flex; align-items: flex-end; gap: 12px; margin-top: auto; }
+  .predkosc .rzad { display: flex; align-items: flex-end; gap: 10px; margin-top: auto; }
   .predkosc .duza { margin-top: 0; }
   .predkosc.za-szybko .duza { color: var(--czerwony); }
-  /* znak ograniczenia: europejski okrągły, w ATS amerykańska tablica SPEED LIMIT */
-  .znak { flex: none; width: clamp(40px, calc(var(--u, 1vmin) * 8), 74px); aspect-ratio: 1; border-radius: 50%; background: #fff; margin-bottom: 4px;
-          border: clamp(5px, calc(var(--u, 1vmin) * 1), 9px) solid #d0211b; color: #111; display: grid; place-items: center; font: 800 clamp(16px, calc(var(--u, 1vmin) * 3.4), 32px) var(--liczby); }
+  .znak { flex: none; width: clamp(36px, calc(var(--u, 1vmin) * 7.4), 64px); aspect-ratio: 1; border-radius: 50%; background: #fff; margin-bottom: 4px;
+          border: clamp(5px, calc(var(--u, 1vmin) * 1), 8px) solid #d0211b; color: #111; display: grid; place-items: center; font: 800 clamp(15px, calc(var(--u, 1vmin) * 3.2), 28px) var(--liczby); }
   .ats .znak { border-radius: 6px; border: 2px solid #111; box-shadow: 0 0 0 2px #fff; aspect-ratio: .8; align-content: center; gap: 0;
-               font-size: clamp(18px, calc(var(--u, 1vmin) * 3.8), 36px); line-height: .9; }
-  .ats .znak::before { content: "SPEED LIMIT"; font: 700 clamp(6px, calc(var(--u, 1vmin) * 1.1), 10px) / 1 var(--font); text-align: center; width: 70%; }
+               font-size: clamp(17px, calc(var(--u, 1vmin) * 3.6), 32px); line-height: .9; }
+  .ats .znak::before { content: "SPEED LIMIT"; font: 700 clamp(6px, calc(var(--u, 1vmin) * 1.1), 9px) / 1 var(--font); text-align: center; width: 70%; }
   .znak.brak { visibility: hidden; }
-  .silnik-wartosci { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: auto; }
-  .silnik-wartosci div { font: 700 clamp(18px, calc(var(--u, 1vmin) * 3.6), 36px) / 1.05 var(--liczby); white-space: nowrap; }
-  .silnik-wartosci div small { display: block; font: 500 clamp(11px, calc(var(--u, 1vmin) * 1.8), 15px) var(--font); color: var(--tekst-szary); letter-spacing: 1px; text-transform: uppercase; }
+  .silnik-wartosci { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: auto; }
+  .silnik-wartosci div { font: 700 clamp(17px, calc(var(--u, 1vmin) * 3.4), 30px) / 1.05 var(--liczby); white-space: nowrap; }
+  .silnik-wartosci div small { display: block; font: 500 clamp(10px, calc(var(--u, 1vmin) * 1.7), 13px) var(--font); color: var(--tekst-szary); letter-spacing: 1px; text-transform: uppercase; }
   .przebieg { cursor: pointer; }
-  .przebieg .duza { font-size: clamp(26px, calc(var(--u, 1vmin) * 5.8), 60px); }
+  .przebieg .duza { font-size: clamp(24px, calc(var(--u, 1vmin) * 5.2), 52px); }
+  .gesto-kafle .kafel { padding: 6px 11px; }
+  .gesto-kafle .kafel .duza { font-size: clamp(22px, calc(var(--u, 1vmin) * 5), 50px); }
+  .gesto-kafle .pasek-wsk { margin: 4px 0 2px; }
 
-  footer { display: flex; align-items: center; gap: 10px; padding: 6px 14px calc(10px + env(safe-area-inset-bottom));
-           font-size: 13px; color: var(--tekst-szary); }
-  .polaczenie { display: flex; align-items: center; gap: 6px; }
-  .polaczenie i { width: 9px; height: 9px; border-radius: 50%; background: var(--zielony); }
+  /* ---- prawa kolumna: multimedia + rozglądanie ---- */
+  #prawa { grid-area: pra; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  body.pion #prawa { flex-direction: row; }
+  #media { flex: 1.5 0 auto; border-top-color: var(--akcent); padding: 9px 12px; }
+  body.pion #media { flex: 1.2 1 0; } body.pion #rozgl { flex: 1 1 0; }
+  #media .gora-media { display: flex; align-items: center; gap: 8px; }
+  #media .gora-media h3 { margin-right: auto; color: var(--akcent); }
+  .zrodlo-tag { font: 600 10.5px var(--font); letter-spacing: 1.5px; color: var(--tekst-ciemny); border: 1px solid var(--rama-jasna); border-radius: 4px; padding: 1px 5px; white-space: nowrap; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
+  .zrodlo-tag:empty { display: none; }
+  #media .utwor { display: flex; gap: 10px; align-items: center; margin-top: 7px; min-width: 0; }
+  .okladka { width: 48px; height: 48px; border-radius: 7px; flex: none; object-fit: cover; background: linear-gradient(135deg, #3a2418, #8a4c22 50%, #24303f); }
+  div.okladka { display: grid; place-items: center; color: rgba(255,255,255,.55); }
+  #media .t { font: 700 17px/1.1 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #media .a { font: 500 13px var(--font); color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #media .nic { font: 500 14px/1.3 var(--font); color: var(--tekst-szary); margin-top: 8px; }
+  #media .pasek-wsk { margin: 7px 0 0; height: 4px; } #media .pasek-wsk i { background: var(--akcent); transition: none; }
+  .ster { display: flex; gap: 6px; margin-top: auto; padding-top: 7px; }
+  .ster button { flex: 1; min-width: 0; height: 36px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--rama-jasna);
+                 background: var(--plyta-2); color: var(--tekst); box-shadow: 0 2px 0 #0a0a0a; padding: 0; }
+  .ster button .ikona { width: 20px; height: 20px; color: var(--tekst); }
+  .ster button.gl { flex: 1.4; background: var(--akcent); border-color: var(--akcent); }
+  .ster button.gl .ikona { color: #111; }
+  .ster button.wl { background: color-mix(in srgb, var(--zielony) 55%, #000); border-color: var(--zielony); }
+  .ster button.wcisniety, .ster button:active { transform: translateY(2px); box-shadow: none; }
+  .ster.maly button { height: 28px; } .ster.maly button .ikona { width: 16px; height: 16px; }
+  .ster .podpis-ster { flex: 1.3; display: grid; place-items: center; font: 600 11px var(--font); letter-spacing: 1.5px; color: var(--tekst-ciemny); text-transform: uppercase; }
+  .stacja { margin-top: 7px; font: 500 13.5px/1.3 var(--font); color: var(--tekst-szary); }
+  .stacja b { display: block; font: 700 22px/1.05 var(--liczby); color: var(--tekst); }
+
+  #rozgl { flex: 1; min-height: 64px; flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; }
+  #rozgl h3 { letter-spacing: 1.5px; }
+  #rozgl .bok { flex: 1 1 0; display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 0; align-self: stretch; overflow: hidden; }
+  #rozgl .bok .male { white-space: normal; font-size: 12.5px; line-height: 1.2; margin-top: 2px; min-height: 0; flex-shrink: 1; overflow: hidden; }
+  #rozgl.niski .bok .male { display: none; } /* mało miejsca: zostaje tytuł, kierunek i Wycentruj */
+  #rozgl .dol { margin-top: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #rozgl .kier { font: 700 17px var(--liczby); color: var(--tekst); }
+  #rozgl .centruj { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--rama-jasna);
+                    background: #222; color: var(--tekst); font: 700 13px var(--liczby); letter-spacing: .04em; text-transform: uppercase; }
+  #rozgl .centruj:active { border-color: var(--akcent); background: #2a2a2a; }
+  .joy { width: 96px; height: 96px; aspect-ratio: 1; flex: none; border-radius: 50%; position: relative; touch-action: none; margin-left: auto;
+         background: radial-gradient(circle, #262626 0 34%, #1b1b1b 35% 36%, #222 37%); border: 1px solid var(--rama-jasna); box-shadow: inset 0 3px 14px rgba(0,0,0,.7); }
+  .joy::before, .joy::after { content: ""; position: absolute; background: #2c2c2c; }
+  .joy::before { left: 50%; top: 10%; bottom: 10%; width: 1px; } .joy::after { top: 50%; left: 10%; right: 10%; height: 1px; }
+  .galka { position: absolute; left: 50%; top: 50%; width: 42%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: 2; pointer-events: none;
+           background: radial-gradient(circle at 38% 32%, #4b4b4b, #232323 72%); border: 2px solid var(--rama-jasna); box-shadow: 0 5px 12px rgba(0,0,0,.6); }
+  .joy.trzyma .galka { border-color: var(--akcent); }
+
+  footer { display: flex; align-items: center; gap: 10px; padding: 4px 14px calc(10px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--tekst-szary); }
+  .polaczenie { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+  .polaczenie i { width: 9px; height: 9px; border-radius: 50%; background: var(--zielony); flex: none; }
   .polaczenie.blad { color: var(--czerwony); } .polaczenie.blad i { background: var(--czerwony); }
-  .autor { color: var(--tekst-ciemny); letter-spacing: 1px; }
-  footer button { font: 600 13px var(--font); letter-spacing: 1px; color: var(--tekst-szary); background: none;
-                  border: 1px solid var(--rama-jasna); border-radius: 6px; padding: 6px 10px; text-transform: uppercase; }
+  .autor { color: var(--tekst-ciemny); letter-spacing: 1px; white-space: nowrap; }
+  footer button { font: 600 13px var(--font); letter-spacing: 1px; color: var(--tekst-szary); background: none; border: 1px solid var(--rama-jasna); border-radius: 6px; padding: 6px 10px; text-transform: uppercase; white-space: nowrap; }
   footer .odstep { margin-left: auto; }
-  footer .kolo { font-size: 17px; line-height: 1; padding: 4px 10px; color: var(--tekst); }
+  footer .dostosuj { color: #111; background: var(--akcent); border-color: var(--akcent); display: flex; align-items: center; gap: 6px; }
+  footer .dostosuj .ikona { width: 15px; height: 15px; color: #111; }
+  body.pion .autor { display: none; }
 
-  /* ---- koło zębate: wybór przycisków na panelu ---- */
-  #ustawienia { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
-                background: rgba(10,10,10,.96); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
-  #ustawienia.otwarte { display: flex; }
-  .ust-gora { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rama-jasna); }
-  .ust-gora b { font: 700 22px var(--liczby); letter-spacing: 1.5px; text-transform: uppercase; }
-  .ust-gora span { font: 500 14px var(--font); color: var(--tekst-szary); }
-  .ust-gora button, .ust-dol button { font: 700 15px var(--font); letter-spacing: 1px; text-transform: uppercase; height: 42px; padding: 0 16px;
-                    border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst); }
-  .ust-gora .gotowe { margin-left: auto; background: var(--akcent); border-color: var(--akcent); color: #111; }
-  .ust-lista { flex: 1; overflow-y: auto; padding: 10px 2px; -webkit-overflow-scrolling: touch; }
-  .ust-sekcja h2 { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; font: 600 13px var(--font);
-                   letter-spacing: 3px; text-transform: uppercase; color: var(--tekst-szary); }
-  .ust-sekcja h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--rama-jasna), transparent); }
-  .ust-sekcja h2 button { order: 2; font: 600 12px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--tekst-szary);
-                          background: none; border: 1px solid var(--rama-jasna); border-radius: 6px; padding: 4px 8px; }
-  .ust-siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-  .opcja { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; text-align: left; border-radius: 10px;
-           background: var(--plyta-2); border: 1px solid var(--rama-jasna); color: var(--tekst); font: 600 16px var(--font); }
-  .opcja .ikona { width: 24px; height: 24px; }
-  .opcja .opis small { font: 500 12px var(--font); color: var(--tekst-ciemny); letter-spacing: .5px; }
-  .opcja .opis small em { font-style: normal; color: var(--akcent); }
-  .opcja .ptaszek { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--rama-jasna);
-                    display: grid; place-items: center; font: 800 16px var(--font); color: transparent; }
-  .opcja.wybrana { border-color: var(--akcent); background: color-mix(in srgb, var(--akcent) 16%, var(--plyta-2)); }
-  .opcja.wybrana .ptaszek { background: var(--akcent); border-color: var(--akcent); color: #111; }
-  .opcja.wybrana .ikona { color: var(--tekst); }
-  .ust-stale { font: 500 14px var(--font); color: var(--tekst-szary); margin: 4px 0 2px; }
-  .ust-stale b { color: var(--tekst); font-weight: 600; }
-  .ust-dol { display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--rama-jasna);
-             font: 500 13px var(--font); color: var(--tekst-szary); }
-  .ust-dol button { margin-left: auto; height: 36px; font-size: 13px; color: var(--tekst-szary); }
+  /* =================== MENU: DOSTOSUJ PANEL =================== */
+  #menu { position: fixed; inset: 0; z-index: 10; display: none; background: #161616; }
+  #menu.otwarte { display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  body.pion #menu.otwarte { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .m-gora { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 12px 16px 10px; border-bottom: 1px solid var(--rama-jasna); }
+  .m-gora b { font: 700 22px var(--liczby); letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
+  .m-gora .pod { font: 500 14px var(--font); color: var(--tekst-szary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-gora .gotowe { margin-left: auto; flex: none; font: 700 15px var(--font); letter-spacing: 1px; height: 42px; padding: 0 22px; border-radius: 8px; border: 1px solid var(--akcent); background: var(--akcent); color: #111; text-transform: uppercase; }
+  .m-spis { border-right: 1px solid var(--rama); padding: 12px 10px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+  body.pion .m-spis { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--rama); padding: 6px 10px; overflow-x: auto; }
+  .m-spis a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--tekst-szary); text-decoration: none; font: 600 16px var(--font); position: relative; white-space: nowrap; }
+  .m-spis a .ikona { width: 20px; height: 20px; }
+  .m-spis a small { margin-left: auto; font: 700 13px var(--liczby); color: var(--tekst-ciemny); }
+  .m-spis a.on { color: var(--tekst); background: var(--plyta-2); }
+  .m-spis a.on .ikona { color: var(--akcent); }
+  .m-spis a.on::before { content: ""; position: absolute; left: -10px; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--akcent); }
+  body.pion .m-spis a { font-size: 14px; padding: 7px 9px; } body.pion .m-spis a small { margin-left: 4px; } body.pion .m-spis a.on::before { display: none; }
+  .m-spis .wskazowka { margin-top: auto; font: 500 12.5px/1.35 var(--font); color: var(--tekst-ciemny); padding: 10px; border-top: 1px solid var(--rama); }
+  body.pion .m-spis .wskazowka { display: none; }
+  .m-tresc { overflow-y: auto; padding: 6px 22px 30px; position: relative; -webkit-overflow-scrolling: touch; }
+  .m-sek { padding-top: 14px; }
+  .m-sek > h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 3px; font: 700 20px var(--liczby); letter-spacing: 1px; text-transform: uppercase; }
+  .m-sek > h2 .nr { font: 700 13px var(--liczby); color: var(--akcent); letter-spacing: 1px; }
+  .m-sek > p.lead { margin: 0 0 10px; font: 500 14px var(--font); color: var(--tekst-szary); }
+  .m-sek + .m-sek { margin-top: 12px; border-top: 1px solid var(--rama); }
+  h4.grupa { display: flex; align-items: center; gap: 10px; margin: 12px 0 6px; font: 600 12px var(--font); letter-spacing: 3px; text-transform: uppercase; color: var(--tekst-szary); }
+  h4.grupa::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--rama-jasna), transparent); }
+  h4.grupa button { order: 2; font: 600 11px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--tekst-szary); background: none; border: 1px solid var(--rama-jasna); border-radius: 6px; padding: 3px 8px; }
+
+  .uklad { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+  body.pion .uklad { grid-template-columns: minmax(0, 1fr); }
+  .schemat { background: #0f0f0f; border: 1px solid var(--rama); border-radius: 12px; padding: 10px; }
+  .schemat .ekr { aspect-ratio: 11 / 6; display: grid; gap: 4px; padding: 6px; border-radius: 6px; background: #151515; border: 1px solid #262626; }
+  body.pion .schemat .ekr { aspect-ratio: 6 / 7; max-width: 260px; margin: 0 auto; }
+  .schemat .ekr div, .schemat .ekr span { border-radius: 4px; background: #262626; display: grid; place-items: center; font: 600 10px var(--font); letter-spacing: 1px; color: var(--tekst-ciemny); text-transform: uppercase; overflow: hidden; transition: background .2s, color .2s; }
+  .schemat .ekr .blysk { background: color-mix(in srgb, var(--akcent) 35%, #262626); color: var(--tekst); }
+  .schemat .ekr .s-pra { display: grid !important; gap: 4px; background: none !important; place-items: stretch; }
+  .schemat .podpis { font: 500 12px var(--font); color: var(--tekst-ciemny); margin-top: 7px; text-align: center; }
+  .moduly { display: grid; gap: 8px; }
+  .modul { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: var(--plyta-2); border: 1px solid var(--rama-jasna); cursor: pointer; }
+  .modul .ikona { width: 26px; height: 26px; }
+  .modul b { display: block; font: 600 16px var(--font); } .modul small { font: 500 12.5px var(--font); color: var(--tekst-ciemny); }
+  .modul.on { border-color: var(--akcent); background: color-mix(in srgb, var(--akcent) 12%, var(--plyta-2)); } .modul.on .ikona { color: var(--tekst); }
+  .przel { width: 44px; height: 26px; border-radius: 13px; background: #383838; position: relative; flex: none; transition: background .15s; border: 1px solid #444; }
+  .przel::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #9a9893; transition: .15s; }
+  .on > .przel { background: var(--akcent); border-color: var(--akcent); } .on > .przel::after { left: 21px; background: #fff; }
+
+  .miejsca { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: #101010; border: 1px solid var(--rama); margin-bottom: 4px; }
+  .miejsca .lic { font: 700 26px var(--liczby); white-space: nowrap; } .miejsca .lic small { font-size: 15px; color: var(--tekst-szary); }
+  .miejsca .opis-m { font: 500 13px/1.3 var(--font); color: var(--tekst-szary); flex: 1; }
+  .miejsca .bar { width: 170px; flex: none; height: 8px; border-radius: 4px; background: #2a2a2a; overflow: hidden; } .miejsca .bar i { display: block; height: 100%; transition: width .25s, background .25s; }
+  body.pion .miejsca .bar { width: 90px; }
+  .stale { font: 500 13.5px var(--font); color: var(--tekst-szary); margin: 8px 0 0; }
+  .opcje { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+  .opcja { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border-radius: 10px; text-align: left;
+           background: var(--plyta-2); border: 1px solid var(--rama-jasna); color: var(--tekst); font: 600 15.5px var(--font); }
+  .opcja .ikona { width: 22px; height: 22px; }
+  .opcja .o { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .opcja .o small { font: 500 12px var(--font); color: var(--tekst-ciemny); } .opcja .o small em { font-style: normal; color: var(--akcent); }
+  .ptaszek { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--rama-jasna); display: grid; place-items: center; font: 800 16px var(--font); color: transparent; }
+  .opcja.on { border-color: var(--akcent); background: color-mix(in srgb, var(--akcent) 16%, var(--plyta-2)); }
+  .opcja.on .ptaszek { background: var(--akcent); border-color: var(--akcent); color: #111; } .opcja.on .ikona { color: var(--tekst); }
+  .opcja.stala { cursor: default; } .opcja.stala .ptaszek { border-style: dashed; color: var(--tekst-ciemny); font-size: 12px; }
+  .opcja.dodaj { border-style: dashed; color: var(--tekst-szary); justify-content: center; }
+  .opcja.dodaj .ikona { color: var(--akcent); }
+  .kropka-kol { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #111; box-shadow: 0 0 0 1px var(--rama-jasna); background: var(--k, #3a3a3a); cursor: pointer; position: relative; margin-left: auto; }
+  .kropka-kol.dom { background: conic-gradient(var(--zielony) 0 25%, var(--pomaranczowy) 0 50%, var(--czerwony) 0 75%, var(--nieb) 0); opacity: .55; }
+  .kropka-kol.pel::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; opacity: .85; }
+  .kropka-kol + .ptaszek { margin-left: 8px; }
+
+  .ustaw { display: grid; gap: 8px; }
+  .wiersz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 11px 14px; border-radius: 10px; background: var(--plyta-2); border: 1px solid var(--rama-jasna); }
+  .wiersz[data-przel] { cursor: pointer; }
+  .wiersz b { font: 600 16px var(--font); } .wiersz small { grid-column: 1 / -1; font: 500 12.5px/1.35 var(--font); color: var(--tekst-ciemny); }
+  .wiersz .wart { font: 700 17px var(--liczby); min-width: 48px; text-align: right; }
+  .wiersz input[type=range] { grid-column: 1 / -1; }
+  .segment { display: inline-flex; border: 1px solid var(--rama-jasna); border-radius: 8px; overflow: hidden; }
+  .segment button { font: 600 14px var(--font); color: var(--tekst-szary); background: var(--plyta); border: 0; padding: 0 14px; height: 34px; white-space: nowrap; }
+  .segment button + button { border-left: 1px solid var(--rama-jasna); }
+  .segment button.on { background: var(--akcent); color: #111; }
+  body.pion .wiersz:has(.segment) { grid-template-columns: minmax(0, 1fr); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: none; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--akcent) var(--p, 50%), #333 var(--p, 50%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #ecebe8; border: 4px solid var(--akcent); }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #333; }
+  input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--akcent); }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #ecebe8; border: 4px solid var(--akcent); }
+  .kolumny2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } body.pion .kolumny2 { grid-template-columns: 1fr; }
+  .klawisze-radia { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 14px; font: 500 13.5px var(--font); color: var(--tekst-szary); padding: 4px 2px; }
+  .klawisze-radia b { color: var(--tekst); font: 700 14px var(--liczby); } .klawisze-radia em { font-style: normal; color: var(--akcent); }
+
+  .okienko { position: absolute; z-index: 12; padding: 14px; border-radius: 12px; background: #1f1f1f; border: 1px solid var(--rama-jasna); box-shadow: 0 18px 40px rgba(0,0,0,.7); display: none; }
+  .okienko.otwarte { display: block; }
+  .okienko .tyt { font: 600 12px var(--font); letter-spacing: 2px; color: var(--tekst-szary); text-transform: uppercase; }
+  .okienko .tyt b { display: block; font: 700 18px var(--liczby); letter-spacing: .5px; color: var(--tekst); text-transform: none; margin-top: 2px; }
+  #paleta { width: 300px; }
+  #paleta .kolory { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0; }
+  #paleta .kolory button { aspect-ratio: 1; border-radius: 50%; border: 2px solid #111; box-shadow: 0 0 0 1px var(--rama-jasna); background: var(--k); padding: 0; }
+  #paleta .kolory button.on { box-shadow: 0 0 0 2px var(--tekst); }
+  #paleta .kolory button.dom { background: conic-gradient(var(--zielony) 0 25%, var(--pomaranczowy) 0 50%, var(--czerwony) 0 75%, var(--nieb) 0); }
+  #paleta .segment { display: flex; } #paleta .segment button { flex: 1; padding: 0 6px; font-size: 13px; }
+  #paleta .podglad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; height: 52px; }
+  #paleta .podglad .przycisk { --fs: 14px; --is: 20px; padding: 3px 9px; }
+  #paleta .podpis { font: 500 11.5px var(--font); color: var(--tekst-ciemny); margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
+  #nowy { width: 360px; }
+  #nowy label { display: block; font: 600 12px var(--font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--tekst-szary); margin: 12px 0 5px; }
+  #nowy input[type=text], #nowy select { width: 100%; height: 40px; border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst); font: 600 16px var(--font); padding: 0 10px; }
+  #nowy .rzad { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #nowy .rzad select { flex: 1; width: auto; min-width: 120px; }
+  #nowy .mod { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst-szary); font: 600 14px var(--font); }
+  #nowy .mod.on { background: var(--akcent); border-color: var(--akcent); color: #111; }
+  #nowy .ikony { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  #nowy .ikony button { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); display: grid; place-items: center; padding: 0; }
+  #nowy .ikony button .ikona { width: 22px; height: 22px; }
+  #nowy .ikony button.on { border-color: var(--akcent); background: color-mix(in srgb, var(--akcent) 20%, var(--plyta)); } #nowy .ikony button.on .ikona { color: var(--tekst); }
+  #nowy .podp { font: 500 12px/1.35 var(--font); color: var(--tekst-ciemny); margin-top: 8px; }
+  #nowy .dol { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+  #nowy .dol button { height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst-szary); font: 700 14px var(--font); letter-spacing: 1px; text-transform: uppercase; }
+  #nowy .dol .ok-btn { background: var(--akcent); border-color: var(--akcent); color: #111; }
+  #nowy .dol .ok-btn:disabled { opacity: .4; }
+  .m-dol { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--rama-jasna); font: 500 13px var(--font); color: var(--tekst-szary); }
+  .m-dol .podp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .m-dol button { margin-left: auto; flex: none; font: 600 13px var(--font); letter-spacing: 1px; text-transform: uppercase; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst-szary); }
+  .zapisano { color: var(--zielony); opacity: 0; transition: opacity .3s; white-space: nowrap; } .zapisano.widac { opacity: 1; }
 </style>
 <script>
   // Jeden współczynnik dla całego panelu: ekran wzorcowy 1100x600 (poziomo) albo 600x1000 (pionowo)
@@ -259,7 +348,8 @@
       r.setProperty("--z", z);
       r.setProperty("--vw", (w / z / 100) + "px");
       r.setProperty("--vh", (h / z / 100) + "px");
-      r.setProperty("--u", (Math.min(w, h) / z / 100) + "px");  // jednostka cyfr: krótszy bok, żeby w pionie nie rosły ponad kafle
+      r.setProperty("--u", (Math.min(w, h) / z / 100) + "px");  // jednostka cyfr: krótszy bok
+      window.SKALA = { z: z, w: w / z, h: h / z, pion: pion };
     }
     skaluj();
     window.addEventListener("resize", skaluj);
@@ -279,17 +369,17 @@
   </div>
 </header>
 <div class="tasma"></div>
-<main>
-  <div id="przyciski"></div>
-  <div id="klaster">
-    <div class="kafel gps" id="k-gps"></div>
+<main id="main">
+  <section id="przyciski"><div id="siatka"></div></section>
+  <div class="kafel gps" id="k-gps"></div>
+  <div id="kafle">
     <div class="kafel predkosc" id="k-predkosc"><h3 data-t="predkosc"></h3>
       <div class="rzad"><div class="duza" id="v-predkosc">–</div><div class="znak brak" id="v-limit"></div></div>
       <div class="male" id="v-bieg"></div></div>
     <div class="kafel" id="k-paliwo"><h3 data-t="paliwo"></h3>
       <div class="duza" id="v-paliwo">–</div><div class="pasek-wsk"><i id="p-paliwo"></i></div>
       <div class="male" id="v-paliwo2"></div></div>
-    <div class="kafel" id="k-spalanie"><h3 data-t="spalanie"></h3>
+    <div class="kafel" id="k-spalanie"><h3 id="t-spalanie"></h3>
       <div class="duza" id="v-spalanie">–</div><div class="male" id="v-zasieg"></div></div>
     <div class="kafel" id="k-powietrze"><h3 data-t="powietrze"></h3>
       <div class="duza" id="v-powietrze">–</div><div class="pasek-wsk"><i id="p-powietrze"></i></div>
@@ -299,56 +389,138 @@
     <div class="kafel przebieg" id="k-przebieg"><h3 data-t="przebieg"></h3>
       <div class="duza" id="v-przebieg">–</div><div class="male" id="v-trip"></div></div>
   </div>
+  <div id="prawa">
+    <div class="kafel" id="media"></div>
+    <div class="kafel" id="rozgl">
+      <div class="bok"><h3 data-t="rozgl"></h3><div class="male" data-t="rozgl_opis"></div><div class="dol"><div class="kier" id="kier"></div><button class="centruj" id="centruj" data-t="centruj"></button></div></div>
+      <div class="joy" id="joy"><div class="galka"></div></div>
+    </div>
+  </div>
 </main>
 <footer>
   <div class="polaczenie" id="polaczenie"><i></i><span></span></div>
   <span class="autor">Garaż Kuby</span>
   <button id="pikanie" class="odstep"></button>
   <button id="zeruj"></button>
-  <button id="kolo" class="kolo">⚙</button>
+  <button id="otworz" class="dostosuj"></button>
 </footer>
 
-<div id="ustawienia">
-  <div class="ust-gora"><b id="ust-tytul"></b><span id="ust-gra"></span><button class="gotowe" id="ust-gotowe"></button></div>
-  <div class="ust-lista" id="ust-lista"></div>
-  <div class="ust-dol"><span id="ust-podpowiedz"></span><button id="ust-domyslne"></button></div>
+<!-- ================= MENU „DOSTOSUJ” ================= -->
+<div id="menu">
+  <div class="m-gora"><b data-t="dostosuj_tyt"></b><span class="pod" id="m-pod"></span><button class="gotowe" id="zamknij" data-t="gotowe"></button></div>
+  <nav class="m-spis" id="spis"></nav>
+  <div class="m-tresc" id="tresc"></div>
+  <div class="m-dol"><span class="podp" data-t="zapisuja_sie"></span><span class="zapisano" id="zapisano"></span><button id="domyslne" data-t="domyslne"></button></div>
+  <div class="okienko" id="paleta"></div>
+  <div class="okienko" id="nowy"></div>
 </div>
 
 <script>
 const TELEMETRIA_MS = 300;        // co tyle pytamy grę o stan
+const MEDIA_MS = 1000;            // co tyle pytamy Windows, co gra
 const ZAUFAJ_STUKNIECIU_MS = 800; // po stuknięciu gra potrzebuje chwili, zanim stan dojdzie do telemetrii
 const DEMO = new URLSearchParams(location.search).has("demo");
 const $ = (id) => document.getElementById(id);
+const $$ = (sel, r = document) => [...r.querySelectorAll(sel)];
 const zapisz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const wczytaj = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------------- język ----------------
 const TEKSTY = {
   pl: {
-    predkosc: "Prędkość", paliwo: "Paliwo", spalanie: "Spalanie śr.", powietrze: "Ciśnienie powietrza", silnik: "Silnik", przebieg: "Przebieg",
+    predkosc: "Prędkość", paliwo: "Paliwo", spalanie: "Spalanie", spalanie_sr: "Spalanie śr.", spalanie_chw: "Spalanie chwilowe",
+    powietrze: "Ciśnienie powietrza", silnik: "Silnik", przebieg: "Przebieg",
     woda: "woda", olej: "olej", akumulator: "akumulator", adblue: "AdBlue", polaczono: "połączono", czekam: "czekam na grę na PC…",
     brak_pc: "brak połączenia z PC", nie_gra: "kliknij w okno gry na PC", pikanie: "Pikanie cofania", wl: "WŁ", wyl: "WYŁ",
     zeruj: "Wyzeruj kontrolki", gps: "GPS · cel", z: "z", czekam_dane: "czekam na dane z gry…", brak_trasy: "brak trasy w nawigacji",
-    punkt: "Punkt na mapie", jazdy: "jazdy", przyjazd: "Przyjazd", termin: "Termin", ladunek: "Ładunek", zarobek: "Zarobek",
-    bieg: "bieg", tempomat: "tempomat", zasieg: "zasięg", tankuj: "TANKUJ przed celem", dojedziesz: "dojedziesz",
+    punkt: "Punkt na mapie", jazdy: "jazdy", w_realu: "w realu", przyjazd: "Przyjazd", termin: "Termin", ladunek: "Ładunek", zarobek: "Zarobek",
+    bieg: "bieg", tempomat: "tempomat", zasieg: "zasięg", tankuj: "TANKUJ przed celem", dojedziesz: "dojedziesz", teraz: "TERAZ",
+    srednio: "średnio", postoj: "postój",
     uszkodzenia: "uszkodzenia", trip_zeruj: "przytrzymaj = zeruj", z_ilu: "z", kolo: "k.", pelny: "Pełny ekran",
-    dni: ["pon", "wt", "śr", "czw", "pt", "sob", "nd"], h: "h", min: "min", przytrzymaj: "PRZYTRZYMAJ", trzymaj: "TRZYMAJ",
-    ust_tytul: "Przyciski na panelu", gotowe: "Gotowe", domyslne: "Przywróć domyślne", zawsze: "Zawsze na panelu:",
-    wszystkie: "wszystkie", zadne: "żadne", klawisz: "klawisz", przypisz: "przypisz w grze", ustawienia: "Wybierz przyciski",
-    ust_podpowiedz: "„przypisz w grze” = ta akcja nie ma domyślnego klawisza, ustaw go raz w Opcje → Sterowanie.",
+    dni: ["pon", "wt", "śr", "czw", "pt", "sob", "nd"], h: "h", min: "min", trzymaj: "TRZYMAJ",
+    rozgl: "Rozglądanie", rozgl_opis: "Przesuń kciukiem. Puść, widok wraca na wprost.", na_wprost: "na wprost",
+    w_lewo: "w lewo", w_prawo: "w prawo", w_gore: "w górę", w_dol: "w dół",
+    centruj: "Wycentruj", centrum: "Przycisk „Wycentruj”", c_brak: "Ukryj",
+    centrum_o: "„Kamera”: ustawia widok z kabiny na wprost (klawisz 1, dla każdego). Scroll Lock / F15: dla head trackingu (opentrack, TrackIR), taki sam klawisz jak „Center” w opentracku.", c_kamera: "Kamera",
+    muzyka: "Muzyka z Windows", radio_gra: "Radio w grze", nic_nie_gra: "Nic nie gra. Włącz muzykę na PC: Spotify, YouTube w przeglądarce…",
+    brak_winrt: "Ten komputer nie podaje, co gra. Przyciski i tak działają.", stacja: "Stacja", stacja_opis: "◀ ▶ zmienia stację, środek: głośność",
+    radio_brak: "Ten profil nie ma klawiszy radia.",
+    dostosuj: "Dostosuj", dostosuj_tyt: "Dostosuj panel", gotowe: "Gotowe", domyslne: "Przywróć domyślne", zapisano: "✓ Zapisano",
+    zapisuja_sie: "Zmiany zapisują się same, w tym telefonie.", zmiany_od_razu: "zmiany widać od razu w tle",
+    wskazowka: "Wszystko zapisuje się w tym telefonie, przyciski osobno dla ETS 2, ATS i COACHES. Na tablecie możesz mieć inny zestaw niż na telefonie.",
+    s_uklad: "Układ", s_przyciski: "Przyciski", s_kafle: "Wskaźniki", s_media: "Multimedia", s_rozgl: "Rozglądanie",
+    l_uklad: "Co ma być na ekranie. Wyłączony moduł oddaje miejsce sąsiadom.", schemat: "Tak będzie wyglądał panel",
+    m_gps: "GPS", m_gps_o: "Cel, kilometry, termin, ładunek", m_kafle: "Wskaźniki", m_kafle_o: "Prędkość, paliwo, spalanie i reszta",
+    m_media: "Multimedia", m_media_o: "Muzyka z PC albo radio w grze", m_rozgl: "Rozglądanie", m_rozgl_o: "Joystick do obracania głowy",
+    strona: "Strona z multimediami i joystickiem", strona_o: "Prawa = joystick pod prawym kciukiem, GPS po lewej. Lewa = na odwrót.", lewa: "Lewa", prawa: "Prawa",
+    l_przyciski: "Zaznacz, co chcesz mieć pod ręką. Im więcej, tym mniejsze przyciski.", na_panelu: "na panelu",
+    gesc1: "Duże przyciski, wygodnie trafić w czasie jazdy.", gesc2: "Robi się gęściej: przyciski trochę mniejsze.", gesc3: "Bardzo gęsto. Na telefonie może być ciasno, na tablecie OK.",
+    kolor_opis: "Kolorowa kropka przy przycisku zmienia jego kolor. Np. ręczny cały na czerwono, kogut na pomarańczowo.",
+    zawsze_grupa: "Zawsze na panelu", staly: "stały przycisk", wszystkie: "Wszystkie", zadne: "Żadne", klawisz: "klawisz", przypisz: "przypisz w grze",
+    wlasne: "Własne przyciski", dodaj_wlasny: "Dodaj własny przycisk", dodaj_wlasny_o: "dowolny klawisz, np. drzwi autokaru", dotknij_usun: "dotknij, żeby usunąć",
+    l_kafle: "Kafle z danymi z gry obok GPS.", czas_real: "Czas jazdy w realu", czas_real_o: "Ile naprawdę posiedzisz za kółkiem do celu (czas gry podzielony przez skalę czasu gry).",
+    pokazuj: "Pokazuj", chw: "Chwilowe", sr: "Średnie", oba: "Oba",
+    spal_o: "Chwilowe liczy panel na bieżąco z ubytku paliwa, jak wyświetlacz w ciężarówce. Średnie to wartość z komputera pokładowego.",
+    l_media: "Jeden panel, dwa tryby. Wybierz, czym ma sterować.", media_steruje: "Panel multimediów steruje", radiem: "Radiem w grze", muzyka_win: "Muzyką z Windows",
+    zr_radio: "Stacje i głośność radia z gry. Głośność radia nie ma domyślnego klawisza: przypisz go raz w grze (Opcje → Sterowanie).",
+    zr_pc: "Spotify, YouTube w przeglądarce, Windows Media Player i inne. Działa jak klawisze multimedialne, także gdy gra jest na pierwszym planie.",
+    okladka: "Okładka albumu", glosnosc: "Przyciski głośności Windows", klawisze_radia: "Klawisze radia w grze",
+    r_wl: "Radio wł./wył.", r_poprzednia: "Poprzednia stacja", r_nastepna: "Następna stacja", r_ciszej: "Ciszej", r_glosniej: "Głośniej",
+    l_rozgl: "Joystick obraca głowę kierowcy (ruch myszy w grze). Wypróbuj na panelu w tle.", czulosc: "Czułość", czulosc_o: "Jak daleko obraca się głowa przy pełnym wychyleniu.",
+    powrot: "Powrót na wprost", powrot_o: "Jak szybko widok wraca po puszczeniu kciuka.", odwroc: "Odwróć góra / dół",
+    kolor_przycisku: "Kolor przycisku", swieci: "Świeci, gdy włączony", zawsze_kol: "Zawsze w kolorze", wylaczony: "wyłączony", wlaczony: "włączony",
+    kol: { "": "Domyślny", zielony: "Zielony", pomaranczowy: "Pomarańczowy", czerwony: "Czerwony", niebieski: "Niebieski", zolty: "Żółty", bialy: "Biały" },
+    nowy_tyt: "Nowy przycisk", nazwa: "Nazwa", nazwa_ph: "np. Drzwi autokaru", klawisz_gry: "Klawisz", ikona: "Ikona", typ: "Jak działa",
+    typ_chwila: "Stuknięcie", typ_trzymaj: "Trzymaj", anuluj: "Anuluj", dodaj: "Dodaj",
+    nowy_podp: "Ten sam klawisz ustaw w grze: Opcje → Sterowanie. Panel wciska go tylko wtedy, gdy gra jest na pierwszym planie.",
   },
   en: {
-    predkosc: "Speed", paliwo: "Fuel", spalanie: "Avg. consumption", powietrze: "Air pressure", silnik: "Engine", przebieg: "Odometer",
+    predkosc: "Speed", paliwo: "Fuel", spalanie: "Consumption", spalanie_sr: "Avg. consumption", spalanie_chw: "Instant consumption",
+    powietrze: "Air pressure", silnik: "Engine", przebieg: "Odometer",
     woda: "coolant", olej: "oil", akumulator: "battery", adblue: "AdBlue", polaczono: "connected", czekam: "waiting for the game on PC…",
     brak_pc: "no connection to PC", nie_gra: "click the game window on PC", pikanie: "Reverse beep", wl: "ON", wyl: "OFF",
     zeruj: "Reset switches", gps: "GPS · destination", z: "from", czekam_dane: "waiting for game data…", brak_trasy: "no route in navigation",
-    punkt: "Map waypoint", jazdy: "driving", przyjazd: "Arrival", termin: "Deadline", ladunek: "Cargo", zarobek: "Income",
-    bieg: "gear", tempomat: "cruise", zasieg: "range", tankuj: "REFUEL before destination", dojedziesz: "you'll make it",
+    punkt: "Map waypoint", jazdy: "driving", w_realu: "real time", przyjazd: "Arrival", termin: "Deadline", ladunek: "Cargo", zarobek: "Income",
+    bieg: "gear", tempomat: "cruise", zasieg: "range", tankuj: "REFUEL before destination", dojedziesz: "you'll make it", teraz: "NOW",
+    srednio: "average", postoj: "stopped",
     uszkodzenia: "damage", trip_zeruj: "hold = reset", z_ilu: "of", kolo: "near", pelny: "Fullscreen",
-    dni: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], h: "h", min: "min", przytrzymaj: "HOLD", trzymaj: "HOLD",
-    ust_tytul: "Panel buttons", gotowe: "Done", domyslne: "Restore defaults", zawsze: "Always on the panel:",
-    wszystkie: "all", zadne: "none", klawisz: "key", przypisz: "bind in game", ustawienia: "Choose buttons",
-    ust_podpowiedz: "“bind in game” = this action has no default key, set it once in Options → Controls.",
+    dni: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], h: "h", min: "min", trzymaj: "HOLD",
+    rozgl: "Look around", rozgl_opis: "Slide your thumb. Let go and the view returns.", na_wprost: "straight ahead",
+    w_lewo: "left", w_prawo: "right", w_gore: "up", w_dol: "down",
+    centruj: "Recenter", centrum: "„Recenter” button", c_brak: "Hide",
+    centrum_o: "„Camera”: puts the cab view straight ahead (key 1, works for everyone). Scroll Lock / F15: for head tracking (opentrack, TrackIR), same key as „Center” in opentrack.", c_kamera: "Camera",
+    muzyka: "Music from Windows", radio_gra: "In-game radio", nic_nie_gra: "Nothing is playing. Start music on the PC: Spotify, YouTube in a browser…",
+    brak_winrt: "This PC doesn't report what's playing. The buttons still work.", stacja: "Station", stacja_opis: "◀ ▶ changes station, middle: volume",
+    radio_brak: "This profile has no radio keys.",
+    dostosuj: "Customize", dostosuj_tyt: "Customize panel", gotowe: "Done", domyslne: "Restore defaults", zapisano: "✓ Saved",
+    zapisuja_sie: "Changes save automatically on this phone.", zmiany_od_razu: "changes show up right away",
+    wskazowka: "Everything is saved on this phone, buttons separately for ETS 2, ATS and COACHES. Your tablet can have a different set than your phone.",
+    s_uklad: "Layout", s_przyciski: "Buttons", s_kafle: "Gauges", s_media: "Media", s_rozgl: "Look around",
+    l_uklad: "What's on the screen. A disabled module gives its space to the others.", schemat: "This is how the panel will look",
+    m_gps: "GPS", m_gps_o: "Destination, distance, deadline, cargo", m_kafle: "Gauges", m_kafle_o: "Speed, fuel, consumption and more",
+    m_media: "Media", m_media_o: "PC music or in-game radio", m_rozgl: "Look around", m_rozgl_o: "Joystick to turn your head",
+    strona: "Side for media and joystick", strona_o: "Right = joystick under your right thumb, GPS on the left. Left = the other way round.", lewa: "Left", prawa: "Right",
+    l_przyciski: "Pick what you want at hand. The more you pick, the smaller the buttons.", na_panelu: "on the panel",
+    gesc1: "Big buttons, easy to hit while driving.", gesc2: "Getting denser: buttons a bit smaller.", gesc3: "Very dense. Tight on a phone, fine on a tablet.",
+    kolor_opis: "The colour dot next to a button changes its colour. E.g. parking brake all red, beacon orange.",
+    zawsze_grupa: "Always on the panel", staly: "fixed button", wszystkie: "All", zadne: "None", klawisz: "key", przypisz: "bind in game",
+    wlasne: "Custom buttons", dodaj_wlasny: "Add a custom button", dodaj_wlasny_o: "any key, e.g. bus doors", dotknij_usun: "tap to remove",
+    l_kafle: "Tiles with game data next to the GPS.", czas_real: "Real driving time", czas_real_o: "How long you'll really sit at the wheel (game time divided by the game's time scale).",
+    pokazuj: "Show", chw: "Instant", sr: "Average", oba: "Both",
+    spal_o: "Instant is calculated live from fuel use, like the truck's display. Average comes from the trip computer.",
+    l_media: "One panel, two modes. Choose what it controls.", media_steruje: "Media panel controls", radiem: "In-game radio", muzyka_win: "Music from Windows",
+    zr_radio: "In-game radio stations and volume. Radio volume has no default key: bind it once in the game (Options → Controls).",
+    zr_pc: "Spotify, YouTube in a browser, Windows Media Player and more. Works like media keys, even with the game in front.",
+    okladka: "Album cover", glosnosc: "Windows volume buttons", klawisze_radia: "Radio keys in game",
+    r_wl: "Radio on/off", r_poprzednia: "Previous station", r_nastepna: "Next station", r_ciszej: "Volume down", r_glosniej: "Volume up",
+    l_rozgl: "The joystick turns the driver's head (mouse look in game). Try it on the panel behind.", czulosc: "Sensitivity", czulosc_o: "How far the head turns at full tilt.",
+    powrot: "Return to centre", powrot_o: "How fast the view returns after you let go.", odwroc: "Invert up / down",
+    kolor_przycisku: "Button colour", swieci: "Lights up when on", zawsze_kol: "Always coloured", wylaczony: "off", wlaczony: "on",
+    kol: { "": "Default", zielony: "Green", pomaranczowy: "Orange", czerwony: "Red", niebieski: "Blue", zolty: "Yellow", bialy: "White" },
+    nowy_tyt: "New button", nazwa: "Name", nazwa_ph: "e.g. Bus doors", klawisz_gry: "Key", ikona: "Icon", typ: "How it works",
+    typ_chwila: "Tap", typ_trzymaj: "Hold", anuluj: "Cancel", dodaj: "Add",
+    nowy_podp: "Bind the same key in the game: Options → Controls. The panel presses it only when the game is in front.",
   },
 };
 let jezyk = new URLSearchParams(location.search).get("lang") || wczytaj("jezyk", (navigator.language || "en").startsWith("pl") ? "pl" : "en");
@@ -360,7 +532,8 @@ const STANY_USA = { AR: "Arkansas", AZ: "Arizona", CA: "California", CO: "Colora
 
 // ---------------- jednostki: serwer daje metryczne, ATS pokazuje amerykańskie ----------------
 let gra = "ets2";
-const usa = () => gra === "ats";
+let graNaPc = "ets2"; // gra, która działa na PC (COACHES = autobusy w ETS2 albo ATS, jednostki z tej gry)
+const usa = () => (gra === "coaches" ? graNaPc : gra) === "ats";
 const J = {
   v: (kmh) => usa() ? kmh * 0.621371 : kmh, v_j: () => usa() ? "MPH" : "KM/H",
   d: (km) => usa() ? km * 0.621371 : km, d_j: () => usa() ? "mi" : "km",
@@ -371,9 +544,15 @@ const J = {
   masa: (tony) => usa() ? `${liczba(tony * 2204.62)} lb` : `${liczba(tony, 1)} t`,
   kasa: (x) => usa() ? `$${liczba(x)}` : `${liczba(x)} €`,
 };
+const _spalOst = {};
+function trzymajSpalanie(klucz, v, kmh) {
+  const teraz = Date.now(), o = _spalOst[klucz];
+  if (v > 0 || !(kmh > 5)) { _spalOst[klucz] = v > 0 ? { v, t: teraz } : null; return v; }
+  return o && teraz - o.t < 8000 ? o.v : v; // jedzie, a przyszło 0 / brak
+}
 const liczba = (x, miejsc = 0) => Number(x).toLocaleString(jezyk === "pl" ? "pl-PL" : "en-US", { minimumFractionDigits: miejsc, maximumFractionDigits: miejsc });
 
-// ---------------- ikony przycisków ----------------
+// ---------------- ikony ----------------
 const LAMPA = `<path d="M11 6v12C6.5 18 4 15.5 4 12s2.5-6 7-6z"/>`;
 const IKONY = {
   mijania: LAMPA + `<path d="M14 8.5l6 2M14 12.5l6 2M14 16.5l6 2"/>`,
@@ -399,24 +578,70 @@ const IKONY = {
   klakson: `<path d="M3 10v4h3l7 4V6l-7 4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>`,
   plus: `<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>`,
   minus: `<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>`,
+  // multimedia, menu i własne przyciski
+  poprz: `<path d="M6 5v14"/><path class="pelna" d="M19 5l-10 7 10 7z"/>`,
+  nast: `<path d="M18 5v14"/><path class="pelna" d="M5 5l10 7-10 7z"/>`,
+  play: `<path class="pelna" d="M7 4.5l13 7.5-13 7.5z"/>`,
+  pauza: `<path d="M8 5v14M16 5v14" stroke-width="3.4"/>`,
+  cisz: `<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 12h4"/>`,
+  glosn: `<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 12h4M19 10v4"/>`,
+  zasilanie: `<path d="M12 3v8"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/>`,
+  nuta: `<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>`,
+  suwaki: `<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>`,
+  uklad: `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>`,
+  kafelki: `<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>`,
+  licznik: `<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>`,
+  oko: `<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>`,
+  mapa: `<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>`,
+  drzwi: `<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 3v18"/><path d="M9.5 11v2M14.5 11v2"/>`,
+  zarowka: `<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>`,
+  gwiazda: `<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>`,
+  klucz: `<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/>`,
 };
 const ikonaSvg = (n) => IKONY[n] ? `<svg class="ikona" viewBox="0 0 24 24">${IKONY[n]}</svg>` : "";
+const IKONY_WLASNE = ["gwiazda", "drzwi", "zarowka", "drogowe", "przyczepa", "kamera", "klakson", "klucz", "os", "gora", "dol", "reset", "plus", "minus", "radio", "mapa"];
+const KOLORY = { "": "#3a3a3a", zielony: "var(--zielony)", pomaranczowy: "var(--pomaranczowy)", czerwony: "var(--czerwony)", niebieski: "var(--nieb)", zolty: "var(--zolty)", bialy: "var(--bialy)" };
+
+// ---------------- ustawienia panelu (pamięć telefonu) ----------------
+// wsp: wspólne dla obu gier; gry[gra]: wybór przycisków, kolory, własne przyciski
+const DOMYSLNE_WSP = () => ({ moduly: { gps: true, kafle: true, media: true, rozgl: true }, strona: "prawa",
+  kafle: { predkosc: true, paliwo: true, spalanie: true, powietrze: true, silnik: true, przebieg: true },
+  spalanie: "oba", czasReal: true, zrodlo: "pc", okladka: true, glosnosc: false, czulosc: 60, powrot: 3, odwroc: false, centrum: "brak" });
+const DOMYSLNE_GRY = () => ({ wybor: {}, kolory: {}, pelny: {}, wlasne: [] });
+let U;
+try { U = JSON.parse(wczytaj("panel013", "null")); } catch (e) { U = null; }
+if (!U || typeof U !== "object") {
+  U = { wsp: DOMYSLNE_WSP(), gry: {} };
+  // wybór przycisków z v0.1.2 (koło zębate): klucze "gra/id"
+  try { for (const [k, v] of Object.entries(JSON.parse(wczytaj("wybor", "{}")))) { const [g, id] = k.split("/"); (U.gry[g] ??= DOMYSLNE_GRY()).wybor[id] = v; } } catch (e) {}
+}
+U.wsp = Object.assign(DOMYSLNE_WSP(), U.wsp);
+U.wsp.moduly = Object.assign(DOMYSLNE_WSP().moduly, U.wsp.moduly);
+U.wsp.kafle = Object.assign(DOMYSLNE_WSP().kafle, U.wsp.kafle);
+U.gry ??= {};
+const W = () => U.wsp;
+const G = () => (U.gry[gra] = Object.assign(DOMYSLNE_GRY(), U.gry[gra]));
+function zapiszUstawienia() {
+  zapisz("panel013", JSON.stringify(U));
+  const z = $("zapisano"); z.textContent = t("zapisano"); z.classList.add("widac");
+  clearTimeout(zapiszUstawienia.tm); zapiszUstawienia.tm = setTimeout(() => z.classList.remove("widac"), 1200);
+}
 
 // ---------------- przyciski ----------------
 let profile = {};
 let widoczne = [];
 const stuknieto = {};
-const stany = (() => { try { return JSON.parse(wczytaj("stany", "{}")); } catch (e) { return {}; } })();
-const zapiszStany = () => zapisz("stany", JSON.stringify(stany));
-// koło zębate: które przyciski widać (per gra). staly = zawsze, reszta wg wyboru albo "domyslnie" z profilu
-const wybor = (() => { try { return JSON.parse(wczytaj("wybor", "{}")); } catch (e) { return {}; } })();
-const widoczny = (p) => p.staly || (wybor[`${gra}/${p.id}`] ?? (p.domyslnie !== false));
+const stany = (() => { if (DEMO) return {}; try { return JSON.parse(wczytaj("stany", "{}")); } catch (e) { return {}; } })();
+const zapiszStany = () => { if (!DEMO) zapisz("stany", JSON.stringify(stany)); };  // demo nie nadpisuje prawdziwych stanów
+const wszystkiePrzyciski = () => profile[gra].sekcje.flatMap(s => s.przyciski || []);
+const widoczny = (p) => p.staly || (G().wybor[p.id] ?? (p.domyslnie !== false));
+const kolorPrzycisku = (id, dom) => G().kolory[id] !== undefined ? G().kolory[id] : (dom || "");
 const polaczenie = (ok, tekst) => { $("polaczenie").classList.toggle("blad", !ok); $("polaczenie").querySelector("span").textContent = tekst; };
 
-async function wyslij(akcja, tryb) {
+async function wyslij(akcja, tryb, klawisze) {
   if (DEMO) return;
   try {
-    const r = await fetch("/akcja", { method: "POST", body: JSON.stringify({ akcja, tryb }) });
+    const r = await fetch("/akcja", { method: "POST", body: JSON.stringify(klawisze ? { klawisze, tryb } : { akcja, tryb }) });
     if (r.status === 409) return polaczenie(false, t("nie_gra"));
     if (!r.ok) throw new Error(r.status);
     polaczenie(true, t("polaczono"));
@@ -430,93 +655,23 @@ function odswiezPrzycisk(el, p, klucz) {
   else if (p.typ === "przelacznik") { el.querySelector(".stan").textContent = n ? t("wl") : t("wyl"); el.classList.toggle("wl", !!n); }
 }
 
-function zbuduj() {
-  document.body.classList.toggle("ats", usa());
-  document.documentElement.lang = jezyk;
-  $("nazwa-gry").textContent = profile[gra]?.skrot || gra.toUpperCase();
-  document.title = `${profile[gra]?.skrot || ""} Truck Panel`;
-  // przełącznik gry (gdy gra nie działa, można obejrzeć drugą) i języka
-  $("gry").innerHTML = "";
-  for (const [k, pr] of Object.entries(profile)) {
-    if (k.startsWith("_")) continue;
-    const b = document.createElement("button");
-    b.textContent = pr.skrot; b.className = k === gra ? "aktywna" : "";
-    b.onclick = () => { gra = k; zapisz("gra", k); zbuduj(); };
-    $("gry").appendChild(b);
-  }
-  for (const b of $("jezyki").children) b.classList.toggle("aktywna", b.dataset.j === jezyk);
-  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
-  $("zeruj").textContent = t("zeruj");
-  $("pelny").title = t("pelny");
-  $("kolo").title = t("ustawienia");
-  if ($("ustawienia").classList.contains("otwarte")) budujUstawienia();
-  odswiezPikanie();
-
-  const panel = $("przyciski");
-  panel.innerHTML = ""; widoczne = [];
-  const poziomo = matchMedia("(orientation: landscape)").matches;
-  // najpierw same komórki siatki, potem decyzja o układzie (przy wielu dodatkach z koła zębatego robi się "gęsto")
-  const sekcje = [];
-  for (const sekcja of profile[gra].sekcje) {
-    const przyciski = (sekcja.przyciski || []).filter(widoczny);
-    if (!przyciski.length) continue;
-    // małe przyciski (maly: true) stojące obok siebie dzielą jedną komórkę siatki (z tą samą nazwą "komorka", jeśli jest)
-    const komorki = [];
-    for (const p of przyciski) {
-      const ost = komorki[komorki.length - 1];
-      if (p.maly && Array.isArray(ost) && ost[0].komorka === p.komorka) ost.push(p); else komorki.push(p.maly ? [p] : p);
-    }
-    const kolumny = Math.min(komorki.length, (poziomo && sekcja.kolumny_poziomo) || sekcja.kolumny || 2);
-    sekcje.push({ sekcja, komorki, kolumny });
-  }
-  const gesto = poziomo ? sekcje.reduce((a, x) => a + x.kolumny, 0) > 6
-                        : sekcje.reduce((a, x) => a + Math.ceil(x.komorki.length / x.kolumny), 0) > 8;
-  document.body.classList.toggle("gesto", gesto);
-  if (gesto) for (const x of sekcje) x.kolumny = poziomo ? Math.ceil(x.komorki.length / 2) : Math.min(3, x.komorki.length);
-  // poziomo i gęsto: dwa rzędy sekcji, podzielone mniej więcej po równo według liczby kolumn
-  let rzedy = [panel];
-  if (gesto && poziomo) {
-    rzedy = [document.createElement("div"), document.createElement("div")];
-    for (const r of rzedy) { r.className = "rzad-sekcji"; panel.appendChild(r); }
-  }
-  const polowa = sekcje.reduce((a, x) => a + x.kolumny, 0) / 2;
-  let suma = 0, wierszePion = 0;
-  for (const { sekcja, komorki, kolumny } of sekcje) {
-    const s = document.createElement("section");
-    s.style.setProperty("--kolumny", kolumny);
-    s.style.setProperty("--wiersze", Math.ceil(komorki.length / kolumny));
-    wierszePion += Math.ceil(komorki.length / kolumny);
-    s.innerHTML = `<h2>${tp(sekcja, "tytul")}</h2><div class="siatka" style="grid-template-columns:repeat(${kolumny},1fr)"></div>`;
-    for (const k of komorki) {
-      if (!Array.isArray(k)) { s.querySelector(".siatka").appendChild(przycisk(k, sekcja.przyciski)); continue; }
-      const para = document.createElement("div");
-      para.className = "mini";
-      for (const p of k) para.appendChild(przycisk(p, sekcja.przyciski));
-      s.querySelector(".siatka").appendChild(para);
-    }
-    const r = rzedy.length > 1 && suma + kolumny / 2 > polowa ? rzedy[1] : rzedy[0];
-    suma += kolumny;
-    r.appendChild(s);
-  }
-  // pion: przyciski rosną razem z liczbą rzędów, kafle z danymi oddają miejsce
-  panel.style.flexGrow = poziomo ? "" : Math.max(1, wierszePion / 6.5).toFixed(2);
-  ostatniGps = null;
-  if (ostatnieInfo !== undefined) pokazKlaster(ostatnieInfo);
-}
-
-function przycisk(p, sasiedzi) {
+// Przycisk na panelu. p: z profile.json albo własny ({id, etykieta, ikona, typ, klawisze}).
+function przycisk(p, sasiedzi, podglad) {
   const klucz = `${gra}/${p.id}`;
   const el = document.createElement("button");
-  el.className = `przycisk ${p.typ}` + (p.kolor ? ` kolor-${p.kolor}` : "") + (p.migaj ? " migaj" : "") +
-    (tp(p, "etykieta").length > 14 && !p.maly ? " dlugi" : "");
-  el.innerHTML = ikonaSvg(p.ikona) + `<div class="opis"><div>${tp(p, "etykieta")}</div><div class="stan">${p.typ === "trzymaj" ? t("trzymaj") : p.przytrzymaj ? t("trzymaj") : ""}</div></div>`;
+  const kolor = kolorPrzycisku(p.id, p.kolor);
+  el.className = `przycisk ${p.typ}` + (kolor ? ` kolor-${kolor}` : "") + (G().pelny[p.id] ? " pelny" : "") + (p.migaj ? " migaj" : "") +
+    (p.klawisze ? " wlasny" : "") + (tp(p, "etykieta").length > 12 && tp(p, "etykieta").includes(" ") && !p.maly ? " dlugi" : "");
+  el.innerHTML = ikonaSvg(p.ikona) + `<div class="opis"><div>${esc(tp(p, "etykieta"))}</div><div class="stan">${p.typ === "trzymaj" || p.przytrzymaj ? t("trzymaj") : ""}</div></div>`;
+  if (podglad) return el;
   if (p.przytrzymaj) el.style.setProperty("--czas", `${p.przytrzymaj}ms`);
   odswiezPrzycisk(el, p, klucz);
   widoczne.push({ el, p, klucz });
+  const wyslijP = (akcja, tryb) => p.klawisze ? wyslij(null, tryb, p.klawisze) : wyslij(akcja, tryb);
   let czekaj = null;
   el.addEventListener("pointerdown", (e) => {
     e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add("wcisniety"); brzecz();
-    if (p.typ === "trzymaj") return void wyslij(klucz, "wcisnij");
+    if (p.typ === "trzymaj") return void wyslijP(klucz, "wcisnij");
     // przytrzymaj: akcja dopiero po p.przytrzymaj ms (np. ręczny), przypadkowe puknięcie nic nie robi
     if (p.przytrzymaj) {
       el.classList.add("laduje");
@@ -527,7 +682,7 @@ function przycisk(p, sasiedzi) {
   });
   const wykonaj = () => {
     // przełącznik z osobnym klawiszem wyłączania (np. silnik: E odpala, zapłon gasi)
-    wyslij(p.klawisz_wyl && stany[klucz] ? `${klucz}/wyl` : klucz, "stuknij");
+    wyslijP(p.klawisz_wyl && stany[klucz] ? `${klucz}/wyl` : klucz, "stuknij");
     stuknieto[klucz] = Date.now();
     if (p.typ === "cykl") stany[klucz] = ((stany[klucz] || 0) + 1) % p.stany.length;
     else if (p.typ === "przelacznik") {
@@ -540,12 +695,123 @@ function przycisk(p, sasiedzi) {
   const koniec = () => {
     el.classList.remove("wcisniety", "laduje");
     if (czekaj) { clearTimeout(czekaj); czekaj = null; }
-    if (p.typ === "trzymaj") wyslij(klucz, "pusc");
+    if (p.typ === "trzymaj") wyslijP(klucz, "pusc");
   };
   el.addEventListener("pointerup", koniec);
   el.addEventListener("pointercancel", koniec);
   el.addEventListener("contextmenu", (e) => e.preventDefault());
   return el;
+}
+
+// Komórki siatki: najpierw stałe, potem wybrane, potem własne. Małe przyciski (maly: true) stojące obok siebie
+// w profilu dzielą jedną komórkę (z tą samą nazwą "komorka", jeśli jest).
+// Poziomo komórki są wąskie, więc tam każdy przycisk dostaje własną.
+function komorkiPanelu() {
+  // sekcja z "wierzch": true (np. Autobus w COACHES) idzie cała na początek, przed stałymi
+  const wierzch = profile[gra].sekcje.filter(s => s.wierzch).flatMap(s => s.przyciski || []).filter(widoczny);
+  const wszystkie = wszystkiePrzyciski().filter(p => !wierzch.includes(p));
+  const lista = [...wierzch, ...wszystkie.filter(p => p.staly), ...wszystkie.filter(p => !p.staly && widoczny(p))];
+  const komorki = [];
+  for (const p of lista) {
+    const ost = komorki[komorki.length - 1];
+    if (!pion()) komorki.push(p);
+    else if (p.maly && Array.isArray(ost) && ost[0].komorka === p.komorka && ost.length < 3) ost.push(p); else komorki.push(p.maly ? [p] : p);
+  }
+  for (const w of G().wlasne) komorki.push({ id: w.id, etykieta: w.nazwa, ikona: w.ikona, typ: w.typ, klawisze: w.klawisze });
+  return komorki;
+}
+
+// ---------------- układ ekranu ----------------
+const pion = () => window.SKALA.pion;
+const kafleWlaczone = () => KAFLE.filter(k => W().kafle[k]);
+function uklad() {
+  const m = W().moduly, kaf = m.kafle && kafleWlaczone().length > 0, pra = m.media || m.rozgl, lewo = W().strona === "lewa";
+  if (pion()) {
+    const dol = [m.gps && "gps", kaf && "kaf"].filter(Boolean);
+    const rzedy = ['"prz prz"'], w = ["1fr"];
+    if (dol.length) { rzedy.push(`"${dol[0]} ${dol[1] || dol[0]}"`); w.push("1.45fr"); }
+    if (pra) { rzedy.push('"pra pra"'); w.push(".75fr"); }
+    if (lewo && dol.length === 2) rzedy[1] = `"${dol[1]} ${dol[0]}"`;
+    return { obszary: rzedy.join(" "), kolumny: "1fr 1fr", wiersze: w.join(" ") };
+  }
+  if (!kaf && !pra && !m.gps) return { obszary: '"prz"', kolumny: "1fr", wiersze: "1fr" };
+  const kol = [];
+  if (m.gps) kol.push(["gps", "235px"]);
+  kol.push([kaf ? "kaf" : null, "minmax(0, 1fr)"]);
+  if (pra) kol.push(["pra", "265px"]);
+  if (lewo) kol.reverse();
+  // góra: przyciski nad kaflami i nad multimediami (GPS na całą wysokość); bez kafli multimedia też na całą wysokość
+  const gora = kol.map(c => c[0] === "gps" ? "gps" : (!kaf && c[0] === "pra") ? "pra" : "prz");
+  const dol = kol.map(c => c[0] || "prz");
+  return { obszary: `"${gora.join(" ")}" "${dol.join(" ")}"`, kolumny: kol.map(c => c[1]).join(" "), wiersze: kaf ? "1fr 1.12fr" : "1fr 1fr" };
+}
+
+const KAFLE = ["predkosc", "paliwo", "spalanie", "powietrze", "silnik", "przebieg"];
+function zbuduj() {
+  document.body.classList.toggle("ats", usa());
+  document.body.classList.toggle("pion", pion());
+  document.documentElement.lang = jezyk;
+  $("nazwa-gry").textContent = profile[gra]?.skrot || gra.toUpperCase();
+  document.title = `${profile[gra]?.skrot || ""} Truck Panel`;
+  $("gry").innerHTML = "";
+  for (const [k, pr] of Object.entries(profile)) {
+    if (k.startsWith("_")) continue;
+    const b = document.createElement("button");
+    b.textContent = pr.skrot; b.className = k === gra ? "aktywna" : "";
+    b.onclick = () => { gra = k; zapisz("gra", k); zbuduj(); };
+    $("gry").appendChild(b);
+  }
+  for (const b of $("jezyki").children) b.classList.toggle("aktywna", b.dataset.j === jezyk);
+  for (const el of $$("[data-t]")) el.textContent = t(el.dataset.t);
+  $("zeruj").textContent = t("zeruj");
+  $("pelny").title = t("pelny");
+  $("otworz").innerHTML = ikonaSvg("suwaki") + esc(t("dostosuj"));
+  odswiezPikanie();
+
+  // moduły i siatka
+  const m = W().moduly, kaf = kafleWlaczone(), pokazKafle = m.kafle && kaf.length > 0;
+  $("k-gps").hidden = !m.gps; $("kafle").hidden = !pokazKafle; $("prawa").hidden = !(m.media || m.rozgl);
+  $("media").hidden = !m.media; $("rozgl").hidden = !m.rozgl;
+  $("centruj").hidden = (W().centrum || "kamera") === "brak";
+  for (const k of KAFLE) $(`k-${k}`).hidden = !W().kafle[k];
+  $("kafle").style.setProperty("--kk", pion() ? 2 : Math.max(1, Math.min(3, Math.ceil(kaf.length / 2))));
+  $("kafle").classList.toggle("gesto-kafle", !pion() && kaf.length > 4);
+  const uk = uklad(), main = $("main");
+  main.style.gridTemplateAreas = uk.obszary; main.style.gridTemplateColumns = uk.kolumny; main.style.gridTemplateRows = uk.wiersze;
+
+  // przyciski: ile kolumn zmieści się w wolnej szerokości (przycisk min. ~160 px), najwyżej 4-6 rzędów
+  const siatka = $("siatka");
+  siatka.innerHTML = ""; widoczne = [];
+  const komorki = komorkiPanelu(), ile = komorki.length;
+  const pra = m.media || m.rozgl;
+  const szer = window.SKALA.w - 28 - (pion() ? 0 : (m.gps ? 245 : 0) + (pra && !pokazKafle ? 275 : 0));
+  let kol = Math.max(2, Math.floor(szer / 160));
+  const maxRz = pion() ? 6 : (pokazKafle || pra ? 4 : 6);
+  while (Math.ceil(ile / kol) > maxRz) kol++;
+  kol = Math.min(kol, Math.max(ile, 1));
+  const rz = Math.ceil(ile / kol);
+  const gesto = rz >= 4 && (pokazKafle || pion());
+  siatka.style.setProperty("--kol", kol);
+  // wąskie komórki (6+ kolumn poziomo) też mniejszą czcionką, żeby napisy się nie ucinały
+  const ciasno = gesto || (!pion() && szer / kol < 175);
+  siatka.style.setProperty("--fs", ciasno ? "14.5px" : rz === 3 ? "16px" : "18px");
+  siatka.style.setProperty("--is", ciasno ? "21px" : "25px");
+  siatka.classList.toggle("bez-stanu", gesto && !pion());
+  siatka.classList.toggle("ciasno", ciasno);
+  const wszystkie = wszystkiePrzyciski();
+  for (const k of komorki) {
+    if (!Array.isArray(k)) { siatka.appendChild(przycisk(k, wszystkie)); continue; }
+    const para = document.createElement("div");
+    para.className = "mini";
+    for (const p of k) para.appendChild(przycisk(p, wszystkie));
+    siatka.appendChild(para);
+  }
+  $("t-spalanie").textContent = W().spalanie === "sr" ? t("spalanie_sr") : W().spalanie === "chw" ? t("spalanie_chw") : `${t("spalanie")} · ${t("teraz").toLowerCase()}`;
+  budujMedia();
+  $("kier").textContent = t("na_wprost");
+  ostatniGps = null;
+  if (ostatnieInfo !== undefined) pokazKlaster(ostatnieInfo);
+  if ($("menu").classList.contains("otwarte")) budujMenu();
 }
 
 // ---------------- telemetria ----------------
@@ -558,7 +824,7 @@ async function czytajTelemetrie() {
   else {
     if (telemetriaWToku) return;
     telemetriaWToku = true;
-    const limit = AbortSignal.timeout ? { signal: AbortSignal.timeout(3000) } : {};  // stare przeglądarki bez timeout()
+    const limit = AbortSignal.timeout ? { signal: AbortSignal.timeout(3000) } : {};
     try { dane = (await (await fetch("/telemetria", limit)).json()).ets2; }
     catch (e) { pokazKlaster(null); return pikanie(false); }
     finally { telemetriaWToku = false; }
@@ -611,10 +877,10 @@ function pokazKlaster(info) {
   const ostrz = new Set(info.ostrzezenia || []);
   $("zegar").textContent = godzinaGry(info.czas_gry);
   const m = info.miejsce;
-  $("miejsce").innerHTML = m ? `<span class="flaga">${usa() ? "🇺🇸" : flaga(m.kraj_kod)}</span><b>${nazwaKraju(m)}</b>` +
-    `<span>${m.odl_km <= 5 ? "" : t("kolo") + " "}${m.w_poblizu}</span>` : "";
+  $("miejsce").innerHTML = m ? `<span class="flaga">${usa() ? "🇺🇸" : flaga(m.kraj_kod)}</span><b>${esc(nazwaKraju(m))}</b>` +
+    `<span>${m.odl_km <= 5 ? "" : t("kolo") + " "}${esc(m.w_poblizu)}</span>` : "";
 
-  // GPS
+  // GPS (pionowy: cel, kilometry, czas, potem wiersze)
   const maTrase = info.do_celu_km > 0;
   let g;
   if (!maTrase && !info.cel_miasto) g = `<h3>GPS</h3><div class="pusto">${t("brak_trasy")}</div>`;
@@ -625,16 +891,18 @@ function pokazKlaster(info) {
       const zapas = info.termin - przyjazd;
       wiersze.push([t("termin"), `${godzinaGry(info.termin)} · <span class="${zapas < 0 ? "zle" : "ok"}">${zapas < 0 ? "−" : "+"}${czasJazdy(Math.abs(zapas))}</span>`]);
     }
-    if (info.ladunek) wiersze.push([t("ladunek"), `${info.ladunek} · ${J.masa(info.masa_t)}`]);
+    if (info.ladunek) wiersze.push([t("ladunek"), `${esc(info.ladunek)} · ${J.masa(info.masa_t)}`]);
     if (info.zarobek > 0) wiersze.push([t("zarobek"), J.kasa(info.zarobek)]);
     const dyst = J.d(info.do_celu_km);
     const postep = info.trasa_km > 0 && maTrase ? 1 - info.do_celu_km / info.trasa_km : null;
-    g = `<h3>${t("gps")}${info.start_miasto ? ` · ${t("z")} ${info.start_miasto}` : ""}</h3>` +
-      (info.cel_miasto ? `<div class="cel">${info.cel_miasto}</div><div class="firma">${info.cel_firma || ""}</div>` : `<div class="cel">${t("punkt")}</div>`) +
-      `<div class="srodek">` +
-      (maTrase ? `<div><div class="km">${liczba(dyst, dyst < 10 ? 1 : 0)}<small>${J.d_j().toUpperCase()}</small></div>
-                  <div class="czas">${czasJazdy(info.do_celu_min)} ${t("jazdy")}</div></div>` : `<div class="pusto">${t("brak_trasy")}</div>`) +
-      `<div class="wiersze">${wiersze.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("")}</div></div>` +
+    // czas w realu: minuty gry / skala czasu (zwykle 19). Bez skali (1) albo bez danych: nie pokazujemy.
+    const real = W().czasReal && info.skala_czasu > 1.5 ? Math.max(1, Math.round(info.do_celu_min / info.skala_czasu)) : null;
+    g = `<h3>${t("gps")}${info.start_miasto ? ` · ${t("z")} ${esc(info.start_miasto)}` : ""}</h3>` +
+      (info.cel_miasto ? `<div class="cel">${esc(info.cel_miasto)}</div><div class="firma">${esc(info.cel_firma || "")}</div>` : `<div class="cel">${t("punkt")}</div>`) +
+      (maTrase ? `<div class="km">${liczba(dyst, dyst < 10 ? 1 : 0)}<small>${J.d_j().toUpperCase()}</small></div>` +
+                 `<div class="czas">${czasJazdy(info.do_celu_min)} ${t("jazdy")}${real ? `<span>≈ ${czasJazdy(real)} ${t("w_realu")}</span>` : ""}</div>`
+               : `<div class="pusto">${t("brak_trasy")}</div>`) +
+      `<div class="wiersze">${wiersze.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("")}</div>` +
       (postep !== null ? `<div class="pasek-wsk"><i style="width:${Math.max(0, Math.min(1, postep)) * 100}%"></i></div>` : "");
   }
   if (g !== ostatniGps) { $("k-gps").innerHTML = g; ostatniGps = g; }
@@ -648,16 +916,28 @@ function pokazKlaster(info) {
   const bieg = info.bieg < 0 ? `R${info.bieg < -1 ? -info.bieg : ""}` : info.bieg === 0 ? "N" : info.bieg;
   $("v-bieg").innerHTML = `${t("bieg")} <b>${bieg}</b>` + (stany[`${gra}/tempomat`] ? ` · ${t("tempomat")} <b>${Math.round(J.v(info.tempomat_kmh))}</b>` : "");
 
-  // paliwo i spalanie
+  // paliwo
   const u = info.paliwo_max > 0 ? info.paliwo_l / info.paliwo_max : 0;
   $("v-paliwo").innerHTML = `${liczba(J.obj(info.paliwo_l))}<small>${J.obj_j().toUpperCase()}</small>`;
   ustawPasek("p-paliwo", u, ostrz.has("paliwo") ? "var(--czerwony)" : u < 0.25 ? "var(--zolty)" : "");
   $("v-paliwo2").innerHTML = `${t("z_ilu")} <b>${liczba(J.obj(info.paliwo_max))}</b> ${J.obj_j()} · <b>${Math.round(u * 100)}</b>%`;
   stanKafla("k-paliwo", u < 0.25, ostrz.has("paliwo"));
-  $("v-spalanie").innerHTML = `${liczba(J.spal(info.spalanie_l100), 1)}<small>${J.spal_j()}</small>`;
+
+  // spalanie: chwilowe (liczy serwer, null = postój) / średnie / oba
+  // w jeździe gra co parę sekund podaje na chwilę 0: wtedy trzymamy ostatnią dobrą wartość (max 8 s)
+  const tryb = W().spalanie, chw = trzymajSpalanie("chw", info.spalanie_chwilowe, info.kmh);
+  const chwTekst = chw == null ? "–" : liczba(J.spal(chw), 1);
+  const srTekst = liczba(J.spal(trzymajSpalanie("sr", info.spalanie_l100, info.kmh)), 1);
   const zaMalo = maTrase && info.zasieg_km < info.do_celu_km;
-  $("v-zasieg").innerHTML = `${t("zasieg")} <b>${liczba(J.d(info.zasieg_km))}</b> ${J.d_j()}` +
-    (maTrase ? ` · <span class="${zaMalo ? "zle" : "ok"}">${zaMalo ? t("tankuj") : t("dojedziesz")}</span>` : "");
+  const zasieg = `${t("zasieg")} <b>${liczba(J.d(info.zasieg_km))}</b> ${J.d_j()}`;
+  const dojedziesz = maTrase ? ` · <span class="${zaMalo ? "zle" : "ok"}">${zaMalo ? t("tankuj") : t("dojedziesz")}</span>` : "";
+  if (tryb === "oba") {
+    $("v-spalanie").innerHTML = `${chwTekst}<small>${chw == null ? t("postoj").toUpperCase() : J.spal_j()}</small>`;
+    $("v-zasieg").innerHTML = `${t("srednio")} <b>${srTekst}</b> · ${zasieg}`;
+  } else {
+    $("v-spalanie").innerHTML = `${tryb === "chw" ? chwTekst : srTekst}<small>${J.spal_j()}</small>`;
+    $("v-zasieg").innerHTML = zasieg + dojedziesz;
+  }
   stanKafla("k-spalanie", zaMalo, false);
 
   // powietrze
@@ -685,6 +965,151 @@ function pokazKlaster(info) {
   $("v-trip").innerHTML = `TRIP <b>${liczba(J.d(info.przebieg_km - tripStart), 1)}</b> ${J.d_j()} <small>(${t("trip_zeruj")})</small>`;
 }
 
+// ---------------- multimedia ----------------
+// Tryb "pc": muzyka z Windows (/media). Tryb "radio": radio w grze, klawisze z profile.json ("radio").
+let mediaStan = null, mediaCzas = 0, mediaWToku = false;
+function budujMedia() {
+  const el = $("media"), pc = W().zrodlo === "pc";
+  if (pc) {
+    el.innerHTML = `<div class="gora-media"><h3>${t("muzyka")}</h3><span class="zrodlo-tag" id="m-app"></span></div>
+      <div id="m-tresc"></div>
+      <div class="pasek-wsk" id="m-pasek"><i id="m-postep"></i></div>
+      <div class="ster"><button data-m="poprzedni">${ikonaSvg("poprz")}</button><button class="gl" data-m="play" id="m-play">${ikonaSvg("play")}</button><button data-m="nastepny">${ikonaSvg("nast")}</button></div>` +
+      (W().glosnosc ? `<div class="ster maly"><button data-m="ciszej">${ikonaSvg("cisz")}</button><span class="podpis-ster">Windows</span><button data-m="glosniej">${ikonaSvg("glosn")}</button></div>` : "");
+    ostatniaOkladka = undefined;  // kafel zbudowany od nowa = pusty, więc utwór trzeba wpisać ponownie
+    pokazMedia();
+  } else {
+    const radio = profile[gra]?.radio || [];
+    const ma = (id) => radio.some(r => r.id === id);
+    const b = (id, ik, cls = "") => ma(id) ? `<button class="${cls}" data-r="${id}">${ikonaSvg(ik)}</button>` : "";
+    el.innerHTML = `<div class="gora-media"><h3>${t("radio_gra")}</h3><span class="zrodlo-tag">${esc(profile[gra]?.skrot || "")}</span></div>` +
+      (radio.length ? `<div class="stacja"><b>${t("stacja")}</b>${t("stacja_opis")}</div>
+        <div class="ster">${b("poprzednia", "poprz")}${b("ciszej", "cisz")}${b("glosniej", "glosn")}${b("nastepna", "nast")}</div>
+        ${ma("wl") ? `<div class="ster maly">${b("wl", "zasilanie")}<span class="podpis-ster">${t("r_wl")}</span></div>` : ""}`
+        : `<div class="nic">${t("radio_brak")}</div>`);
+  }
+  for (const b of $$("[data-m]", el)) przyciskMedia(b, () => sterujMedia(b.dataset.m));
+  for (const b of $$("[data-r]", el)) przyciskMedia(b, () => wyslij(`${gra}/radio/${b.dataset.r}`, "stuknij"));
+}
+function przyciskMedia(b, akcja) {
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.classList.add("wcisniety"); brzecz(); akcja(); });
+  for (const z of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(z, () => b.classList.remove("wcisniety"));
+}
+async function sterujMedia(polecenie) {
+  if (DEMO) { if (polecenie === "play" && mediaStan) { mediaStan.gra = !mediaStan.gra; pokazMedia(); } return; }
+  try {
+    const r = await fetch("/media", { method: "POST", body: JSON.stringify({ polecenie }) });
+    if (!r.ok) throw new Error(r.status);
+    setTimeout(czytajMedia, 300);
+  } catch (e) { polaczenie(false, t("brak_pc")); }
+}
+async function czytajMedia() {
+  if (document.hidden || !W().moduly.media || W().zrodlo !== "pc" || mediaWToku) return;
+  if (DEMO) { mediaStan = mediaStan || { dostepne: true, jest: true, gra: true, aplikacja: "Spotify", tytul: "Youth of the Nation", wykonawca: "P.O.D.", pozycja: 91, dlugosc: 259 }; }
+  else {
+    mediaWToku = true;
+    try { mediaStan = await (await fetch("/media")).json(); } catch (e) { mediaStan = null; } finally { mediaWToku = false; }
+  }
+  mediaCzas = Date.now();
+  pokazMedia();
+}
+let ostatniaOkladka;
+function pokazMedia() {
+  const tresc = $("m-tresc");
+  if (!tresc) return;
+  const s = mediaStan;
+  $("m-app").textContent = s && s.jest ? s.aplikacja : "";
+  const ikPlay = $("m-play");
+  ikPlay.innerHTML = ikonaSvg(s && s.gra ? "pauza" : "play");
+  if (!s || !s.jest) {
+    const html = `<div class="nic">${s && s.dostepne === false ? t("brak_winrt") : t("nic_nie_gra")}</div>`;
+    if (tresc.innerHTML !== html) tresc.innerHTML = html;
+    ostatniaOkladka = undefined;
+    $("m-pasek").hidden = true;
+    return;
+  }
+  const okl = W().okladka ? (s.okladka ? `<img class="okladka" src="/okladka?id=${encodeURIComponent(s.okladka)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'okladka'}))">`
+                                         : `<div class="okladka">${ikonaSvg("nuta")}</div>`) : "";
+  const klucz = `${okl}|${s.tytul}|${s.wykonawca}`;
+  if (klucz !== ostatniaOkladka) {
+    tresc.innerHTML = `<div class="utwor">${okl}<div style="min-width:0"><div class="t">${esc(s.tytul || "—")}</div><div class="a">${esc(s.wykonawca)}</div></div></div>`;
+    ostatniaOkladka = klucz;
+  }
+  // postęp: odtwarzacz podaje pozycję co sekundę, między odczytami dopowiadamy sami
+  $("m-pasek").hidden = !(s.dlugosc > 0);
+  if (s.dlugosc > 0) {
+    const poz = s.pozycja + (s.gra ? (Date.now() - mediaCzas) / 1000 : 0);
+    $("m-postep").style.width = `${Math.min(100, poz / s.dlugosc * 100)}%`;
+  }
+}
+
+// „Wycentruj”: domyślnie widok z kabiny na wprost (kamera 1), opcjonalnie klawisz centrowania head trackingu
+new ResizeObserver(() => {  // opis chowamy, gdy cokolwiek w lewej części kafla się nie mieści
+  const r = $("rozgl"), m = r.querySelector(".bok .male"), b = r.querySelector(".bok"), j = $("joy");
+  // joystick zawsze okrągły: tyle, ile pozwala wysokość kafla, najwyżej 45% szerokości i 124 px
+  const bok = Math.max(48, Math.min(r.clientHeight - 16, r.clientWidth * 0.45, 124));
+  j.style.width = j.style.height = `${Math.round(bok)}px`;
+  r.classList.remove("niski");
+  if (m.scrollHeight > m.clientHeight + 1 || b.scrollHeight > b.clientHeight + 1) r.classList.add("niski");
+}).observe($("rozgl"));
+$("centruj").addEventListener("click", () => {
+  brzecz();
+  const c = W().centrum || "kamera";
+  if (c !== "kamera") return wyslij(null, "stuknij", [c]);
+  // bez trackingu: zerujemy przesunięcie joysticka na PC, potem ponowny wybór kamery wnętrza (1) ustawia głowę na wprost
+  if (!DEMO) fetch("/patrz", { method: "POST", body: JSON.stringify({ zeruj: true }) }).catch(() => {});
+  wyslij(null, "stuknij", ["1"]);
+});
+
+// ---------------- rozglądanie: joystick -> ruch myszy na PC ----------------
+// Telefon wysyła, o ile pikseli myszy obrócić głowę względem patrzenia na wprost. Serwer sam tam dojeżdża
+// i wraca na wprost, gdy przez 1 s nic nie przyjdzie (dlatego wysyłamy co 50 ms, też gdy kciuk stoi).
+(() => {
+  const joy = $("joy"), galka = joy.querySelector(".galka");
+  let palec = null, x = 0, y = 0, wysylanie = null, powrot = null;
+  const wyslijPozycje = () => {
+    if (DEMO) return;
+    const zakres = W().czulosc * 30;  // 60% = 1800 px myszy w bok przy pełnym wychyleniu
+    fetch("/patrz", { method: "POST", body: JSON.stringify({ x: Math.round(x * zakres), y: Math.round((W().odwroc ? -y : y) * zakres * 0.45) }) }).catch(() => {});
+  };
+  const pokaz = () => {
+    const R = joy.offsetWidth * 0.3;
+    galka.style.transform = `translate(calc(-50% + ${x * R}px), calc(-50% + ${y * R}px))`;
+    const k = Math.abs(x) > Math.abs(y) ? (x < 0 ? "w_lewo" : "w_prawo") : (y < 0 ? "w_gore" : "w_dol");
+    const sila = Math.round(Math.min(1, Math.hypot(x, y)) * 100);
+    $("kier").textContent = sila < 8 ? t("na_wprost") : `${t(k)} · ${sila}%`;
+  };
+  const ustaw = (e) => {
+    const r = joy.getBoundingClientRect(), R = r.width * 0.3;
+    x = (e.clientX - (r.left + r.width / 2)) / R; y = (e.clientY - (r.top + r.height / 2)) / R;
+    const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
+    pokaz();
+  };
+  joy.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (palec !== null) return;
+    palec = e.pointerId; joy.setPointerCapture(palec); joy.classList.add("trzyma");
+    clearInterval(powrot); powrot = null;
+    ustaw(e); wyslijPozycje();
+    clearInterval(wysylanie); wysylanie = setInterval(wyslijPozycje, 50);
+  });
+  joy.addEventListener("pointermove", (e) => { if (e.pointerId === palec) ustaw(e); });
+  const pusc = (e) => {
+    if (e.pointerId !== palec) return;
+    palec = null; joy.classList.remove("trzyma");
+    // powrót na wprost w czasie z ustawień (0,1-1 s), łagodnie
+    const start = Date.now(), czas = W().powrot * 100, x0 = x, y0 = y;
+    clearInterval(powrot);
+    powrot = setInterval(() => {
+      const u = Math.min(1, (Date.now() - start) / czas), k = 1 - (1 - (1 - u) ** 3);
+      x = x0 * (1 - k); y = y0 * (1 - k); pokaz();
+      if (u >= 1) { clearInterval(powrot); powrot = null; clearInterval(wysylanie); x = 0; y = 0; pokaz(); wyslijPozycje(); }
+    }, 30);
+  };
+  joy.addEventListener("pointerup", pusc);
+  joy.addEventListener("pointercancel", pusc);
+})();
+
 // ---------------- pikanie przy cofaniu ----------------
 let dzwiek = null, pikTimer = null, pikanieWl = wczytaj("pikanie", "1") !== "0";
 document.addEventListener("pointerdown", () => {
@@ -707,46 +1132,227 @@ function pikanie(cofanie) {
 function odswiezPikanie() { $("pikanie").textContent = `${t("pikanie")}: ${pikanieWl ? t("wl") : t("wyl")}`; }
 $("pikanie").onclick = () => { pikanieWl = !pikanieWl; zapisz("pikanie", pikanieWl ? "1" : "0"); odswiezPikanie(); if (!pikanieWl) pikanie(false); };
 
-// ---------------- koło zębate: wybór przycisków ----------------
-const NAZWY_KLAWISZY = { home: "Home", end: "End", insert: "Insert", delete: "Delete", minus: "-", num0: "Num 0", num1: "Num 1", num2: "Num 2", num3: "Num 3", numperiod: "Num ,",
-  numplus: "Num +", numminus: "Num -", semicolon: ";", apostrophe: "'", period: ".", comma: ",", slash: "/", backslash: "\\",
-  lbracket: "[", rbracket: "]", space: "Spacja", pageup: "PgUp", pagedown: "PgDn" };
+// =================== MENU „DOSTOSUJ” ===================
+const NAZWY_KLAWISZY = { home: "Home", end: "End", insert: "Insert", delete: "Delete", minus: "-", equals: "=", grave: "`",
+  num0: "Num 0", num1: "Num 1", num2: "Num 2", num3: "Num 3", num4: "Num 4", num5: "Num 5", num6: "Num 6", num7: "Num 7", num8: "Num 8", num9: "Num 9",
+  numperiod: "Num ,", numplus: "Num +", numminus: "Num -", nummult: "Num *", numdiv: "Num /", numenter: "Num Enter",
+  semicolon: ";", apostrophe: "'", period: ".", comma: ",", slash: "/", backslash: "\\", lbracket: "[", rbracket: "]",
+  space: "Spacja", pageup: "PgUp", pagedown: "PgDn", up: "↑", down: "↓", left: "←", right: "→", enter: "Enter", tab: "Tab", backspace: "Backspace",
+  ctrl: "Ctrl", shift: "Shift", alt: "Alt" };
 const nazwaKlawisza = (k) => (k === "space" && jezyk === "en") ? "Space" : NAZWY_KLAWISZY[k] || k.toUpperCase();
-function budujUstawienia() {
-  $("ust-tytul").textContent = t("ust_tytul");
-  $("ust-gra").textContent = profile[gra]?.nazwa || "";
-  $("ust-gotowe").textContent = t("gotowe");
-  $("ust-domyslne").textContent = t("domyslne");
-  $("ust-podpowiedz").textContent = t("ust_podpowiedz");
-  const lista = $("ust-lista"), y = lista.scrollTop;
-  const stale = profile[gra].sekcje.flatMap(s => s.przyciski || []).filter(p => p.staly).map(p => tp(p, "etykieta"));
-  lista.innerHTML = `<div class="ust-stale">${t("zawsze")} <b>${stale.join(", ")}</b></div>`;
-  for (const sekcja of profile[gra].sekcje) {
-    const opcje = (sekcja.przyciski || []).filter(p => !p.staly);
-    if (!opcje.length) continue;
-    const s = document.createElement("div");
-    s.className = "ust-sekcja";
-    const wszystkie = opcje.every(widoczny);
-    s.innerHTML = `<h2>${tp(sekcja, "tytul")}<button>${wszystkie ? t("zadne") : t("wszystkie")}</button></h2><div class="ust-siatka"></div>`;
-    s.querySelector("h2 button").onclick = () => { for (const p of opcje) wybor[`${gra}/${p.id}`] = !wszystkie; zmienWybor(); };
-    for (const p of opcje) {
-      const b = document.createElement("button");
-      b.className = "opcja" + (widoczny(p) ? " wybrana" : "");
-      const kier = p.ikona === "gora" ? " ▲" : p.ikona === "dol" ? " ▼" : "";
-      b.innerHTML = ikonaSvg(p.ikona) + `<div class="opis"><div>${tp(p, "etykieta")}${kier}</div>` +
-        `<small>${t("klawisz")} ${p.klawisz.map(nazwaKlawisza).join(" + ")}${p.przypisz ? ` · <em>${t("przypisz")}</em>` : ""}</small></div><span class="ptaszek">✓</span>`;
-      if (p.akcja_gry) b.title = p.akcja_gry;
-      b.onclick = () => { wybor[`${gra}/${p.id}`] = !widoczny(p); zmienWybor(); };
-      s.querySelector(".ust-siatka").appendChild(b);
-    }
-    lista.appendChild(s);
-  }
-  lista.scrollTop = y;
+// klawisze do wyboru przy własnym przycisku (te same nazwy co KLAWISZE w serwer.py, bez Esc i modyfikatorów)
+const KLAWISZE_WLASNE = [..."abcdefghijklmnopqrstuvwxyz", ..."1234567890", ...Array.from({ length: 15 }, (_, i) => `f${i + 1}`),
+  "num0", "num1", "num2", "num3", "num4", "num5", "num6", "num7", "num8", "num9", "numplus", "numminus", "nummult", "numdiv", "numperiod", "numenter",
+  "insert", "delete", "home", "end", "pageup", "pagedown", "up", "down", "left", "right", "space", "enter", "tab", "backspace",
+  "minus", "equals", "lbracket", "rbracket", "semicolon", "apostrophe", "comma", "period", "slash", "backslash", "grave"];
+
+const SEKCJE_MENU = [["s-uklad", "uklad", "s_uklad"], ["s-przyciski", "kafelki", "s_przyciski"], ["s-kafle", "licznik", "s_kafle"], ["s-media", "nuta", "s_media"], ["s-rozgl", "oko", "s_rozgl"]];
+const MODULY = [["gps", "mapa"], ["kafle", "licznik"], ["media", "nuta"], ["rozgl", "oko"]];
+const segment = (klucz, opcje) => `<div class="segment" data-ust="${klucz}">${opcje.map(([v, n]) => `<button data-v="${v}" class="${W()[klucz] === v ? "on" : ""}">${n}</button>`).join("")}</div>`;
+const przel = (klucz, tytul, opis = "") => `<div class="wiersz ${W()[klucz] ? "on" : ""}" data-przel="${klucz}"><b>${tytul}</b><span class="przel"></span>${opis ? `<small>${opis}</small>` : ""}</div>`;
+const suwak = (klucz, tytul, opis, min, max, pokaz) => `<div class="wiersz"><b>${tytul}</b><span class="wart" id="w-${klucz}">${pokaz(W()[klucz])}</span>` +
+  `<input type="range" min="${min}" max="${max}" value="${W()[klucz]}" data-suwak="${klucz}" style="--p:${(W()[klucz] - min) / (max - min) * 100}%"><small>${opis}</small></div>`;
+const POKAZ_SUWAK = { czulosc: (v) => `${v}%`, powrot: (v) => `${(v / 10).toLocaleString(jezyk === "pl" ? "pl-PL" : "en-US", { minimumFractionDigits: 1 })} s` };
+
+function budujMenu() {
+  $("m-pod").textContent = `${(jezyk === "en" && profile[gra]?.nazwa_en) || profile[gra]?.nazwa || ""} · ${t("zmiany_od_razu")}`;
+  $("spis").innerHTML = SEKCJE_MENU.map(([id, ik, n], i) => `<a href="#${id}" class="${i === 0 ? "on" : ""}">${ikonaSvg(ik)}${t(n)}<small id="n-${id}"></small></a>`).join("") +
+    `<div class="wskazowka">${t("wskazowka")}</div>`;
+  const tresc = $("tresc"), y = tresc.scrollTop;
+  const wszystkie = wszystkiePrzyciski();
+  const kropka = (id, dom) => { const k = kolorPrzycisku(id, dom);
+    return `<span class="kropka-kol ${k ? "" : "dom"} ${G().pelny[id] ? "pel" : ""}" data-kolor="${id}" style="--k:${KOLORY[k] || KOLORY[""]}"></span>`; };
+  const opisKlawisza = (p) => `${t("klawisz")} ${p.klawisz.map(nazwaKlawisza).join(" + ")}${p.przypisz ? ` · <em>${t("przypisz")}</em>` : ""}`;
+  const sekcjePrz = profile[gra].sekcje.map(s => [s, (s.przyciski || []).filter(p => !p.staly)]).filter(([, l]) => l.length);
+  const radio = profile[gra]?.radio || [];
+
+  tresc.innerHTML = `
+  <div class="m-sek" id="s-uklad"><h2><span class="nr">01</span>${t("s_uklad")}</h2><p class="lead">${t("l_uklad")}</p>
+    <div class="uklad"><div class="schemat"><div class="ekr" id="schemat"></div><div class="podpis">${t("schemat")}</div></div>
+      <div class="moduly">${MODULY.map(([id, ik]) => `<div class="modul ${W().moduly[id] ? "on" : ""}" data-mod="${id}">${ikonaSvg(ik)}<div><b>${t("m_" + id)}</b><small>${t("m_" + id + "_o")}</small></div><span class="przel"></span></div>`).join("")}</div></div>
+    <div class="ustaw" style="margin-top:8px"><div class="wiersz"><b>${t("strona")}</b>${segment("strona", [["lewa", t("lewa")], ["prawa", t("prawa")]])}<small>${t("strona_o")}</small></div></div>
+  </div>
+
+  <div class="m-sek" id="s-przyciski"><h2><span class="nr">02</span>${t("s_przyciski")}</h2><p class="lead">${t("l_przyciski")}</p>
+    <div class="miejsca"><div class="lic" id="lic"></div><div class="opis-m" id="opis-m"></div><div class="bar"><i id="bar"></i></div></div>
+    <p class="stale">${t("kolor_opis")}</p>
+    <h4 class="grupa">${t("zawsze_grupa")}</h4><div class="opcje">` +
+    wszystkie.filter(p => p.staly).map(p => `<div class="opcja stala">${ikonaSvg(p.ikona)}<span class="o">${esc(tp(p, "etykieta"))}<small>${t("staly")}</small></span>${kropka(p.id, p.kolor)}<span class="ptaszek">●</span></div>`).join("") + `</div>` +
+    sekcjePrz.map(([s, lista]) => {
+      const wsz = lista.every(widoczny);
+      return `<h4 class="grupa">${esc(tp(s, "tytul"))}<button data-grupa="${esc(s.tytul)}">${wsz ? t("zadne") : t("wszystkie")}</button></h4><div class="opcje">` +
+        lista.map(p => { const kier = p.ikona === "gora" ? " ▲" : p.ikona === "dol" ? " ▼" : "";
+          return `<button class="opcja ${widoczny(p) ? "on" : ""}" data-prz="${p.id}" ${p.akcja_gry ? `title="${esc(p.akcja_gry)}"` : ""}>${ikonaSvg(p.ikona)}<span class="o">${esc(tp(p, "etykieta"))}${kier}<small>${opisKlawisza(p)}</small></span>${kropka(p.id, p.kolor)}<span class="ptaszek">✓</span></button>`; }).join("") + `</div>`;
+    }).join("") +
+    `<h4 class="grupa">${t("wlasne")}</h4><div class="opcje">` +
+    G().wlasne.map(w => `<button class="opcja on" data-usun="${w.id}">${ikonaSvg(w.ikona)}<span class="o">${esc(w.nazwa)}<small>${t("klawisz")} ${w.klawisze.map(nazwaKlawisza).join(" + ")} · ${t("dotknij_usun")}</small></span>${kropka(w.id, "")}<span class="ptaszek">✓</span></button>`).join("") +
+    `<button class="opcja dodaj" id="dodaj-wlasny">${ikonaSvg("plus")}<span class="o">${t("dodaj_wlasny")}<small>${t("dodaj_wlasny_o")}</small></span></button></div>
+  </div>
+
+  <div class="m-sek" id="s-kafle"><h2><span class="nr">03</span>${t("s_kafle")}</h2><p class="lead">${t("l_kafle")}</p>
+    <div class="opcje">${KAFLE.map(k => `<button class="opcja ${W().kafle[k] ? "on" : ""}" data-kaf="${k}">${ikonaSvg({ przebieg: "mapa", silnik: "silnik" }[k] || "licznik")}<span class="o">${t(k)}</span><span class="ptaszek">✓</span></button>`).join("")}</div>
+    <h4 class="grupa">GPS</h4><div class="ustaw">${przel("czasReal", t("czas_real"), t("czas_real_o"))}</div>
+    <h4 class="grupa">${t("spalanie")}</h4>
+    <div class="ustaw"><div class="wiersz"><b>${t("pokazuj")}</b>${segment("spalanie", [["chw", t("chw")], ["sr", t("sr")], ["oba", t("oba")]])}<small>${t("spal_o")}</small></div></div>
+  </div>
+
+  <div class="m-sek" id="s-media"><h2><span class="nr">04</span>${t("s_media")}</h2><p class="lead">${t("l_media")}</p>
+    <div class="ustaw">
+      <div class="wiersz"><b>${t("media_steruje")}</b>${segment("zrodlo", [["radio", t("radiem")], ["pc", t("muzyka_win")]])}<small>${W().zrodlo === "radio" ? t("zr_radio") : t("zr_pc")}</small></div>
+      ${W().zrodlo === "pc" ? `<div class="kolumny2">${przel("okladka", t("okladka"))}${przel("glosnosc", t("glosnosc"))}</div>` : ""}
+    </div>
+    ${W().zrodlo === "radio" && radio.length ? `<h4 class="grupa">${t("klawisze_radia")}</h4><div class="klawisze-radia">` +
+      radio.map(r => `<span>${t("r_" + r.id)}</span><b>${r.klawisz.map(nazwaKlawisza).join(" + ")}</b><span>${r.przypisz ? `<em>${t("przypisz")}</em>` : ""}</span>`).join("") + `</div>` : ""}
+  </div>
+
+  <div class="m-sek" id="s-rozgl"><h2><span class="nr">05</span>${t("s_rozgl")}</h2><p class="lead">${t("l_rozgl")}</p>
+    <div class="ustaw">
+      ${suwak("czulosc", t("czulosc"), t("czulosc_o"), 10, 100, POKAZ_SUWAK.czulosc)}
+      ${suwak("powrot", t("powrot"), t("powrot_o"), 1, 10, POKAZ_SUWAK.powrot)}
+      <div class="kolumny2">${przel("odwroc", t("odwroc"))}</div>
+      <div class="wiersz"><b>${t("centrum")}</b>${segment("centrum", [["kamera", t("c_kamera")], ["scrolllock", "Scroll Lock"], ["f15", "F15"], ["brak", t("c_brak")]])}<small>${t("centrum_o")}</small></div>
+    </div>
+  </div>`;
+  tresc.scrollTop = y;
+  rysujSchemat();
+  liczniki();
+  podswietlSpis();
 }
-function zmienWybor() { zapisz("wybor", JSON.stringify(wybor)); zbuduj(); budujUstawienia(); }
-$("kolo").onclick = () => { $("ustawienia").classList.add("otwarte"); budujUstawienia(); };
-$("ust-gotowe").onclick = () => $("ustawienia").classList.remove("otwarte");
-$("ust-domyslne").onclick = () => { for (const k of Object.keys(wybor)) if (k.startsWith(gra + "/")) delete wybor[k]; zmienWybor(); };
+
+function rysujSchemat() {
+  const e = $("schemat"); if (!e) return;
+  const uk = uklad(), m = W().moduly;
+  e.style.gridTemplateAreas = uk.obszary;
+  e.style.gridTemplateColumns = pion() ? uk.kolumny : uk.kolumny.replace("235px", "1fr").replace("265px", "1.15fr").replace("minmax(0, 1fr)", "2.2fr");
+  e.style.gridTemplateRows = uk.wiersze;
+  e.innerHTML = `<div style="grid-area:prz" class="s-prz">${t("s_przyciski")}</div>` + (m.gps ? `<div style="grid-area:gps" class="s-gps">GPS</div>` : "") +
+    (m.kafle && kafleWlaczone().length ? `<div style="grid-area:kaf" class="s-kaf">${t("s_kafle")}</div>` : "") +
+    (m.media || m.rozgl ? `<div style="grid-area:pra;${pion() ? "grid-template-columns" : "grid-template-rows"}:${m.media && m.rozgl ? "1.25fr 1fr" : "1fr"}" class="s-pra">${m.media ? `<span>${t("s_media")}</span>` : ""}${m.rozgl ? `<span>${t("s_rozgl")}</span>` : ""}</div>` : "");
+}
+function blysk(klasa) {
+  const x = document.querySelector("#schemat " + klasa); if (!x) return;
+  const el = x.classList.contains("s-pra") ? [...x.children] : [x];
+  el.forEach(q => q.classList.add("blysk")); setTimeout(() => el.forEach(q => q.classList.remove("blysk")), 600);
+}
+function liczniki() {
+  const opcje = wszystkiePrzyciski().filter(p => !p.staly), wyb = opcje.filter(widoczny).length;
+  const ile = komorkiPanelu().length, wygodnie = 15, max = pion() ? 24 : 32;
+  $("lic").innerHTML = `${ile}<small> ${t("na_panelu")}</small>`;
+  $("opis-m").textContent = ile <= wygodnie ? t("gesc1") : ile <= 21 ? t("gesc2") : t("gesc3");
+  const b = $("bar"); b.style.width = Math.min(100, ile / max * 100) + "%";
+  b.style.background = ile <= wygodnie ? "var(--zielony)" : ile <= 21 ? "var(--zolty)" : "var(--pomaranczowy)";
+  $("n-s-przyciski").textContent = `${wyb}/${opcje.length}`;
+  $("n-s-kafle").textContent = `${kafleWlaczone().length}/${KAFLE.length}`;
+  $("n-s-uklad").textContent = `${Object.values(W().moduly).filter(Boolean).length}/4`;
+}
+function podswietlSpis() {
+  const tr = $("tresc"), y = tr.scrollTop + 40; let akt = "s-uklad";
+  for (const s of $$(".m-sek", tr)) if (s.offsetTop <= y) akt = s.id;
+  if (tr.scrollTop + tr.clientHeight >= tr.scrollHeight - 4) akt = $$(".m-sek", tr).pop()?.id || akt;
+  for (const a of $$(".m-spis a")) a.classList.toggle("on", a.getAttribute("href") === "#" + akt);
+}
+$("tresc").addEventListener("scroll", podswietlSpis);
+function zmiana(co) { zapiszUstawienia(); zbuduj(); if (co) blysk(co); }
+
+// --- paleta kolorów ---
+let palId = null;
+function opisPrzycisku(id) {
+  const p = wszystkiePrzyciski().find(x => x.id === id);
+  if (p) return { ...p, etykieta: tp(p, "etykieta"), etykieta_en: undefined };
+  const w = G().wlasne.find(x => x.id === id);
+  return { id, etykieta: w.nazwa, ikona: w.ikona, typ: w.typ, klawisze: w.klawisze };
+}
+function rysujPalete() {
+  const p = opisPrzycisku(palId), wybrany = G().kolory[palId];
+  $("paleta").innerHTML = `<div class="tyt">${t("kolor_przycisku")}<b>${esc(p.etykieta)}</b></div>
+    <div class="kolory">${Object.keys(KOLORY).map(c => `<button class="${c ? "" : "dom"} ${(wybrany === undefined ? c === "" : wybrany === c) ? "on" : ""}" data-pk="${c}" title="${t("kol")[c]}" style="--k:${KOLORY[c]}"></button>`).join("")}</div>
+    <div class="segment" id="pal-styl"><button data-ps="0" class="${G().pelny[palId] ? "" : "on"}">${t("swieci")}</button><button data-ps="1" class="${G().pelny[palId] ? "on" : ""}">${t("zawsze_kol")}</button></div>
+    <div class="podglad" id="pal-podglad"></div><div class="podpis"><span>${t("wylaczony")}</span><span>${t("wlaczony")}</span></div>`;
+  const wyl = przycisk(p, [], true), wl = przycisk(p, [], true);
+  wl.classList.add("wl");
+  $("pal-podglad").append(wyl, wl);
+}
+function otworzOkienko(okienko, przy, szer) {
+  okienko.classList.add("otwarte");
+  const menu = $("menu").getBoundingClientRect(), z = window.SKALA.z, r = przy.getBoundingClientRect();
+  const W_ = $("menu").offsetWidth, H = $("menu").offsetHeight, h = okienko.offsetHeight;
+  let x = (r.right - menu.left) / z - szer, y = (r.bottom - menu.top) / z + 8;
+  if (y + h > H - 10) y = Math.max(10, (r.top - menu.top) / z - h - 8);
+  okienko.style.left = Math.max(10, Math.min(W_ - szer - 10, x)) + "px"; okienko.style.top = y + "px";
+}
+const zamknijOkienka = () => { $("paleta").classList.remove("otwarte"); $("nowy").classList.remove("otwarte"); };
+
+// --- nowy własny przycisk ---
+let nowy = null;
+function rysujNowy() {
+  const n = nowy;
+  $("nowy").innerHTML = `<div class="tyt">${t("dodaj_wlasny")}<b>${t("nowy_tyt")}</b></div>
+    <label>${t("nazwa")}</label><input type="text" id="n-nazwa" maxlength="22" placeholder="${t("nazwa_ph")}" value="${esc(n.nazwa)}">
+    <label>${t("klawisz_gry")}</label>
+    <div class="rzad">${["ctrl", "shift", "alt"].map(m => `<button class="mod ${n.mody.includes(m) ? "on" : ""}" data-mod-kl="${m}">${nazwaKlawisza(m)}</button>`).join("")}
+      <select id="n-klawisz">${KLAWISZE_WLASNE.map(k => `<option value="${k}" ${k === n.klawisz ? "selected" : ""}>${esc(nazwaKlawisza(k))}</option>`).join("")}</select></div>
+    <label>${t("typ")}</label><div class="segment" style="display:flex"><button style="flex:1" data-typ="chwila" class="${n.typ === "chwila" ? "on" : ""}">${t("typ_chwila")}</button><button style="flex:1" data-typ="trzymaj" class="${n.typ === "trzymaj" ? "on" : ""}">${t("typ_trzymaj")}</button></div>
+    <label>${t("ikona")}</label><div class="ikony">${IKONY_WLASNE.map(i => `<button data-ik="${i}" class="${i === n.ikona ? "on" : ""}">${ikonaSvg(i)}</button>`).join("")}</div>
+    <div class="podp">${t("nowy_podp")}</div>
+    <div class="dol"><button data-nowy="anuluj">${t("anuluj")}</button><button class="ok-btn" data-nowy="dodaj" ${n.nazwa.trim() ? "" : "disabled"}>${t("dodaj")}</button></div>`;
+  $("n-nazwa").oninput = (e) => { nowy.nazwa = e.target.value; $("nowy").querySelector(".ok-btn").disabled = !nowy.nazwa.trim(); };
+  $("n-klawisz").onchange = (e) => { nowy.klawisz = e.target.value; };
+}
+
+// --- kliknięcia w menu ---
+$("menu").addEventListener("click", (e) => {
+  const el = e.target;
+  const kk = el.closest("[data-kolor]");
+  if (kk) { e.stopPropagation(); zamknijOkienka(); palId = kk.dataset.kolor; rysujPalete(); otworzOkienko($("paleta"), kk, 300); return; }
+  const pk = el.closest("[data-pk]");
+  if (pk) { if (pk.dataset.pk === "" && !wszystkiePrzyciski().find(p => p.id === palId)?.kolor) delete G().kolory[palId]; else G().kolory[palId] = pk.dataset.pk; zmiana(); rysujPalete(); return; }
+  const ps = el.closest("[data-ps]");
+  if (ps) { if (ps.dataset.ps === "1") G().pelny[palId] = true; else delete G().pelny[palId]; zmiana(); rysujPalete(); return; }
+  if (el.closest("#paleta")) return;
+  // okienko nowego przycisku
+  if (el.closest("#nowy")) {
+    const m = el.closest("[data-mod-kl]");
+    if (m) { const k = m.dataset.modKl; nowy.mody = nowy.mody.includes(k) ? nowy.mody.filter(x => x !== k) : [...nowy.mody, k]; m.classList.toggle("on"); return; }
+    const ty = el.closest("[data-typ]"); if (ty) { nowy.typ = ty.dataset.typ; rysujNowy(); return; }
+    const ik = el.closest("[data-ik]"); if (ik) { nowy.ikona = ik.dataset.ik; rysujNowy(); return; }
+    const d = el.closest("[data-nowy]");
+    if (d && d.dataset.nowy === "dodaj" && nowy.nazwa.trim()) {
+      const mody = ["ctrl", "shift", "alt"].filter(k => nowy.mody.includes(k));
+      G().wlasne.push({ id: "w" + Date.now().toString(36), nazwa: nowy.nazwa.trim(), ikona: nowy.ikona, typ: nowy.typ, klawisze: [...mody, nowy.klawisz] });
+      zamknijOkienka(); zmiana(".s-prz"); return;
+    }
+    if (d) zamknijOkienka();
+    return;
+  }
+  zamknijOkienka();
+  if (el.closest("#dodaj-wlasny")) {
+    nowy = { nazwa: "", klawisz: "o", mody: [], typ: "chwila", ikona: "gwiazda" };
+    rysujNowy(); otworzOkienko($("nowy"), el.closest("#dodaj-wlasny"), 360); $("n-nazwa").focus(); return;
+  }
+  const us = el.closest("[data-usun]");
+  if (us) { G().wlasne = G().wlasne.filter(w => w.id !== us.dataset.usun); delete G().kolory[us.dataset.usun]; delete G().pelny[us.dataset.usun]; zmiana(".s-prz"); return; }
+  const mod = el.closest("[data-mod]");
+  if (mod) { const id = mod.dataset.mod; W().moduly[id] = !W().moduly[id]; zmiana({ gps: ".s-gps", kafle: ".s-kaf", media: ".s-pra", rozgl: ".s-pra" }[id]); return; }
+  const p = el.closest("[data-prz]");
+  if (p) { const prz = wszystkiePrzyciski().find(x => x.id === p.dataset.prz); G().wybor[prz.id] = !widoczny(prz); zmiana(".s-prz"); return; }
+  const gr = el.closest("[data-grupa]");
+  if (gr) { const lista = profile[gra].sekcje.find(s => s.tytul === gr.dataset.grupa).przyciski.filter(q => !q.staly), v = !lista.every(widoczny);
+            for (const q of lista) G().wybor[q.id] = v; zmiana(".s-prz"); return; }
+  const k = el.closest("[data-kaf]"); if (k) { W().kafle[k.dataset.kaf] = !W().kafle[k.dataset.kaf]; zmiana(".s-kaf"); return; }
+  const sb = el.closest(".segment[data-ust] button"); if (sb) { W()[sb.parentNode.dataset.ust] = sb.dataset.v; zmiana(); if (sb.parentNode.dataset.ust === "zrodlo") czytajMedia(); return; }
+  const pr = el.closest("[data-przel]"); if (pr) { W()[pr.dataset.przel] = !W()[pr.dataset.przel]; zmiana(); return; }
+  const a = el.closest(".m-spis a"); if (a) { e.preventDefault(); const cel = $(a.getAttribute("href").slice(1)); $("tresc").scrollTo({ top: cel.offsetTop - 4, behavior: "smooth" }); }
+});
+$("menu").addEventListener("input", (e) => {
+  const s = e.target.closest("[data-suwak]"); if (!s) return;
+  const k = s.dataset.suwak; W()[k] = Number(s.value);
+  s.style.setProperty("--p", (s.value - s.min) / (s.max - s.min) * 100 + "%");
+  $(`w-${k}`).textContent = POKAZ_SUWAK[k](W()[k]);
+  zapiszUstawienia();
+});
+$("otworz").onclick = () => { $("menu").classList.add("otwarte"); budujMenu(); $("tresc").scrollTop = 0; };
+$("zamknij").onclick = () => { zamknijOkienka(); $("menu").classList.remove("otwarte"); };
+$("domyslne").onclick = () => { U.wsp = DOMYSLNE_WSP(); U.gry[gra] = DOMYSLNE_GRY(); zamknijOkienka(); zmiana(); czytajMedia(); };
 
 // ---------------- reszta obsługi ----------------
 for (const b of $("jezyki").children) b.onclick = () => { jezyk = b.dataset.j; zapisz("jezyk", jezyk); zbuduj(); };
@@ -756,7 +1362,8 @@ $("pelny").onclick = () => {
   else document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
 };
 document.addEventListener("visibilitychange", () => { if (document.hidden) wyslij("", "pusc_wszystko"); });
-matchMedia("(orientation: landscape)").addEventListener("change", () => zbuduj());
+let bylPion = window.SKALA.pion, tmResize = null;
+window.addEventListener("resize", () => { clearTimeout(tmResize); tmResize = setTimeout(() => { if (profile[gra]) zbuduj(); bylPion = window.SKALA.pion; }, 120); });
 
 // panel sam przechodzi na grę, która działa na PC
 let ostatniaGra = null;
@@ -764,7 +1371,8 @@ async function sprawdzGre() {
   if (DEMO) return polaczenie(true, "DEMO");
   try {
     const { gra: g } = await (await fetch("/gra")).json();
-    if (g && g !== ostatniaGra && profile[g]) { gra = g; zapisz("gra", g); zbuduj(); }
+    // na COACHES zostajemy (autobus jeździ w ETS2 i ATS), zmienia się tylko gra od jednostek
+    if (g && g !== ostatniaGra && profile[g]) { graNaPc = g; if (gra !== "coaches") { gra = g; zapisz("gra", g); } zbuduj(); }
     ostatniaGra = g;
     polaczenie(true, g ? t("polaczono") : t("czekam"));
   } catch (e) { ostatniaGra = null; polaczenie(false, t("brak_pc")); }
@@ -779,7 +1387,8 @@ function daneDemo() {
   return { swiatla: 2, drogowe: 0, awaryjne: 0, kogut: 0, lewy: Math.floor(s / 6) % 3 === 0 ? 1 : 0, prawy: 0, zaplon: 1, silnik: 1,
     hamulec_silnikowy: 0, tempomat: 1, cofanie: 0, info: {
     kmh: Math.round(84 + 4 * Math.sin(s / 3)), limit: 80, tempomat_kmh: 85, bieg: 12, obroty: 1240, obroty_max: 2500,
-    paliwo_l: 523, paliwo_max: 1200, spalanie_l100: 31.4, zasieg_km: 1665, adblue_l: 61, adblue_max: 80,
+    paliwo_l: 523, paliwo_max: 1200, spalanie_l100: 31.4, spalanie_chwilowe: Math.round((28 + 6 * Math.sin(s / 4)) * 10) / 10, skala_czasu: 19,
+    zasieg_km: 1665, adblue_l: 61, adblue_max: 80,
     powietrze_bar: 8.4 + 0.3 * Math.sin(s / 5), olej_bar: 4.6, olej_c: 92, woda_c: 86, akumulator_v: 25.2, zuzycie_proc: 3,
     przebieg_km: demoPrzebieg, do_celu_km: Math.round(demoKm * 10) / 10, do_celu_min: Math.round(demoKm / 72 * 60),
     czas_gry: 2 * 1440 + 14 * 60 + 25, termin: 3 * 1440 + 2 * 60, trasa_km: 655, na_zleceniu: true, masa_t: 18.4, zarobek: 14820,
@@ -791,9 +1400,12 @@ fetch("/profile.json").then(r => r.json()).then(p => {
   profile = p;
   const zAdresu = location.pathname.replace("/", "");
   gra = profile[zAdresu] ? zAdresu : (profile[wczytaj("gra", "ets2")] ? wczytaj("gra", "ets2") : "ets2");
-  zbuduj(); sprawdzGre(); czytajTelemetrie();
+  zbuduj(); sprawdzGre(); czytajTelemetrie(); czytajMedia();
   setInterval(sprawdzGre, 3000);
   setInterval(czytajTelemetrie, TELEMETRIA_MS);
+  setInterval(czytajMedia, MEDIA_MS);
+  setInterval(() => { if (mediaStan && mediaStan.gra) pokazMedia(); }, 250);
+  if (location.hash === "#menu") $("otworz").click();
 });
 </script>
 </body>
