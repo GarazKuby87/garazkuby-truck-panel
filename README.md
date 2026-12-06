@@ -6,6 +6,10 @@ i deska z danymi prosto z gry: GPS do celu, prędkość z ograniczeniem, paliwo,
 
 Na telefonie nic nie instalujesz: panel działa w zwykłej przeglądarce (Chrome, Brave, Safari).
 
+**🎬 [Instalacja krok po kroku na YouTube](https://youtu.be/JBZ3biccBOA)** · **[Wszystkie filmy o panelu](https://www.youtube.com/@garazKuby)** · **[▶ Subskrybuj](https://www.youtube.com/@garazKuby?sub_confirmation=1)** · **[☕ Postaw kawę](https://tipply.pl/@garazkuby)**
+
+> Panel jest darmowy i taki zostanie. Robię go sam po godzinach w garażu, a nowe wersje powstają z Waszych komentarzy na YouTube. Sub albo kawa to dla mnie sygnał, że warto robić dalej. 🚛
+
 > 🆕 **v0.1.3:** wszystko na jednym ekranie, menu **Dostosuj** (układ, przyciski, kolory, własne przyciski), **muzyka z Windows** (Spotify, YouTube…) albo radio w grze, **joystick do rozglądania**, spalanie chwilowe, czas dojazdu „w realu” i profil **COACHES** dla autobusów. Wszystkie zmiany: [CHANGELOG](CHANGELOG.md). [Pobierz nową wersję](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest).
 
 ![Panel w ETS 2](podglad/ets2.png)
@@ -217,6 +221,8 @@ Euro Truck Simulator 2 i American Truck Simulator to znaki towarowe SCS Software
 **Garaż Kuby Truck Panel** is a free phone/tablet dashboard for Euro Truck Simulator 2 and American Truck Simulator:
 cab switches (lights, indicators, hazards, ignition, engine, engine brake, cruise control, camera, radio) and live data
 (GPS to destination, speed and limit, fuel, air pressure, temperatures, odometer). Nothing to install on the phone.
+
+The panel is free and will stay free. I build it alone after hours in my garage. If it helps you: **[▶ subscribe on YouTube](https://www.youtube.com/@garazKuby?sub_confirmation=1)** or **[☕ buy me a coffee](https://tipply.pl/@garazkuby)**.
 
 1. [Download the .zip](https://github.com/GarazKuby87/garazkuby-truck-panel/releases/latest/download/Garaz-Kuby-Truck-Panel.zip), unzip and run **TruckPanel.exe**
    (SmartScreen: *More info → Run anyway*). Keep the black window open while you play.
