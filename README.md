@@ -6,7 +6,7 @@ deska z danymi prosto z gry i **mapa GPS z nawigacją zakręt po zakręcie**, zb
 
 Na telefonie nic nie instalujesz: panel działa w zwykłej przeglądarce (Chrome, Brave, Safari).
 
-**🎬 [Instalacja krok po kroku na YouTube](https://youtu.be/JBZ3biccBOA)** · **[Wszystkie filmy o panelu](https://www.youtube.com/@garazKuby)** · **[▶ Subskrybuj](https://www.youtube.com/@garazKuby?sub_confirmation=1)** · **[☕ Postaw kawę](https://tipply.pl/@garazkuby)**
+**🎬 [Instalacja krok po kroku na YouTube](https://youtu.be/JBZ3biccBOA)** · **[Wszystkie filmy o panelu](https://www.youtube.com/@garazKuby)** · **[▶ Subskrybuj](https://www.youtube.com/@garazKuby?sub_confirmation=1)** · **[☕ Postaw kawę](https://tipply.pl/@garazkuby)** · **[💬 Discord](https://discord.gg/2VcKmcDTuc)**
 
 > Panel jest darmowy i taki zostanie. Robię go sam po godzinach w garażu, a nowe wersje powstają z Waszych komentarzy na YouTube.
 > Sub albo kawa to dla mnie sygnał, że warto robić dalej. 🚛
@@ -222,8 +222,8 @@ Klawisze są dobrane tak, żeby nie gryzły się z ReShade (menu pod `Home`) ani
 - **Trasa i zakręty:** fioletowa linia i zielony pasek „za 300 m w prawo”, a tuż przed zakrętem także następny manewr. Prowadzi do:
   - **firmy ze zlecenia**, także gdy zlecenie było wzięte, zanim włączyłeś panel,
   - **miejsca zaznaczonego na mapie w grze** w swobodnej jeździe. Gra nie podaje go w telemetrii, więc panel czyta je
-    z ostatniego zapisu gry (tylko czyta, niczego w zapisie nie zmienia). Zmieniłeś cel w trakcie jazdy? Naciśnij `F6`
-    (szybki zapis) albo poczekaj na autozapis, który gra robi co kilka minut.
+    z ostatniego zapisu gry (tylko czyta, niczego w zapisie nie zmienia). Po ustawieniu albo zmianie celu zapisz grę: `F6`
+    (szybki zapis) albo **Esc → Zapisz grę** (działa zawsze, nawet gdy szybki zapis masz pod innym klawiszem). Autozapis gry też zadziała, ale dopiero po kilku minutach.
 - **Zjedziesz z trasy?** Policzy się od nowa. Po dostawie trasa znika.
 - Na dole: cel, kilometry, czas w grze i „w realu”, zarobek ze zlecenia.
 
@@ -238,6 +238,8 @@ Klawisze są dobrane tak, żeby nie gryzły się z ReShade (menu pod `Home`) ani
 ---
 
 ## ❓ Coś nie działa?
+
+Nie ma tu Twojego problemu? Napisz na **[Discordzie Garaż Kuby](https://discord.gg/2VcKmcDTuc)** albo w komentarzu pod filmem.
 
 | Problem | Co zrobić |
 |---|---|
