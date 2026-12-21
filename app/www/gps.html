@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>GPS · Garaż Kuby Truck Panel</title>
+<script src="/klucz.js"></script>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  /* v0.2 wersja 1 (14.12.2026): GPS na telefon/tablet. Jadąca mapa z prawdziwych dróg gry
+     (plik budowany u gracza), styl wg atrapy mapa-gta-podglad.html (mix San Andreas + GTA V, tylko klimat).
+     Bez wyznaczania trasy (to v0.3): pokazujemy cel zlecenia jako znacznik i kilometry z nawigacji gry. */
+  :root {
+    --tlo: #000; --plyta: #1c1c1c; --rama: #2f2f2f; --akcent: #d0742f;
+    --tekst: #ecebe8; --tekst-szary: #9a9893; --zolty: #ffcc33; --czerwony: #ff4438;
+    --font: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+    --liczby: "Saira Condensed", "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--tlo); color: var(--tekst); font-family: var(--font); overflow: hidden;
+               user-select: none; -webkit-user-select: none; touch-action: none; }
+  body { display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+  .mapa-ram { position: relative; flex: 1; min-height: 0; background: #000; padding: 4px; }
+  .mapa-ram { overflow: hidden; }
+  #c { position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+  #o { position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+  canvas { display: block; border-radius: 3px; }
+
+  /* napisy z obrysem i cieniem (klimat SA) */
+  .obrys { -webkit-text-stroke: 1.5px #000; paint-order: stroke fill; text-shadow: 2px 2px 0 #000; }
+
+  .gora { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .kasa { font: italic 800 1.15em/1 var(--liczby); color: #7ee06a; margin-right: 8px; }
+  .kasa:empty { display: none; }
+  .przyciski { display: flex; gap: 6px; pointer-events: auto; }
+  .przyciski button[hidden] { display: none; }
+  .gora { flex-wrap: wrap; row-gap: 6px; }
+  .przyciski { order: -1; margin-left: auto; }
+  .przyciski button { min-width: 52px; height: 52px; border-radius: 8px; border: 2px solid #000; background: rgba(20,20,20,.82); color: #fff;
+                      font: 800 20px/1 var(--liczby); display: grid; place-items: center; padding: 0 8px; }
+  .przyciski #b-zoom { min-width: 92px; font-size: 17px; letter-spacing: .5px; }
+  .przyciski button.on { background: var(--akcent); }
+  @media (max-width: 430px) {
+    .przyciski { gap: 5px; }
+    .przyciski button { min-width: 44px; height: 46px; font-size: 17px; padding: 0 6px; }
+    .przyciski #b-zoom { min-width: 74px; font-size: 14px; }
+  }
+
+  /* manewr (v0.3): strzałka + za ile + nazwa, jak w nawigacji w telefonie */
+  .manewr { width: 100%; display: flex; align-items: center; gap: 10px; background: #1f6f3f; border: 2px solid #000; border-radius: 10px;
+            padding: 6px 12px 6px 8px; box-shadow: 0 3px 0 rgba(0,0,0,.5); }
+  .manewr[hidden] { display: none; }
+  .manewr.bez-trasy { background: #2b2b2b; } .manewr.bez-trasy .za { font-size: 20px; }
+  .manewr svg { width: 54px; height: 54px; flex: none; }
+  .manewr .za { font: 800 34px/1 var(--liczby); white-space: nowrap; }
+  .manewr .za small { font-size: .5em; margin-left: 3px; }
+  .manewr .co { font: 600 15px/1.15 var(--font); color: #d8f5e2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .manewr .potem { margin-left: auto; display: flex; align-items: center; gap: 4px; font: 600 13px var(--font); color: #d8f5e2;
+                   background: rgba(0,0,0,.25); border-radius: 8px; padding: 3px 8px 3px 4px; }
+  .manewr .potem svg { width: 26px; height: 26px; }
+  .manewr .potem[hidden] { display: none; }
+  .w-panelu .manewr svg { width: 42px; height: 42px; } .w-panelu .manewr .za { font-size: 27px; }
+  .predkosc { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .predkosc b { font: italic 800 42px/1 var(--liczby); }
+  .predkosc small { font: 700 12px var(--font); color: var(--tekst-szary); display: block; margin-top: -2px; letter-spacing: 1px; text-align: right; }
+  .znak { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 5px solid #d8261c; color: #111;
+          display: grid; place-items: center; font: 800 18px var(--liczby); }
+  .znak[hidden] { display: none; }
+  .predkosc.za-szybko b { color: #ff6a5e; }
+
+  .info { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 10px 14px 12px; background: var(--plyta);
+          border-top: 3px solid var(--akcent); }
+  .info .lewa { min-width: 0; }
+  .cel { font: 700 28px/1.05 var(--liczby); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .firma { font: 500 16px var(--font); color: var(--tekst-szary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .km { font: 700 52px/.9 var(--liczby); color: var(--zolty); text-align: right; white-space: nowrap; }
+  .km small { font-size: .32em; color: var(--tekst-szary); margin-left: 4px; }
+  .czas { font: 600 15px var(--font); color: var(--tekst-szary); text-align: right; white-space: nowrap; }
+
+  .komunikat { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px;
+               font: 600 20px/1.35 var(--font); color: var(--tekst-szary); background: rgba(0,0,0,.6); }
+  .komunikat b { display: block; font: 800 30px/1.1 var(--liczby); color: var(--tekst); margin-bottom: 8px; }
+  .komunikat code { color: var(--zolty); font-size: 16px; }
+  .komunikat[hidden] { display: none; }
+
+  .dostawa { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none;
+             background: radial-gradient(ellipse at center, rgba(0,0,0,.72) 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,0) 100%); opacity: 0; transition: opacity .35s; }
+  .dostawa.on { opacity: 1; }
+  .dostawa h2 { margin: 0; font: italic 800 48px/0.95 var(--liczby); color: var(--zolty); text-transform: uppercase; letter-spacing: 1px;
+                -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 4px 4px 0 #000; transform: scale(.85); transition: transform .5s cubic-bezier(.2,1.6,.4,1); }
+  .dostawa.on h2 { transform: scale(1); }
+  .dostawa .plus { margin-top: 10px; font: italic 800 36px/1 var(--liczby); color: #7ee06a; -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 3px 3px 0 #000; }
+
+  /* ?obs = okno na streamie: bez przycisków (widz i tak nie kliknie) */
+  .obs .przyciski { display: none !important; }
+  /* w kaflu panelu: mniejsze przyciski i dolny pasek */
+  .w-panelu .przyciski button { min-width: 44px; height: 44px; font-size: 17px; }
+  .w-panelu .przyciski #b-zoom { min-width: 78px; font-size: 14px; }
+  .w-panelu .cel { font-size: 22px; } .w-panelu .km { font-size: 38px; } .w-panelu .info { padding: 6px 10px 8px; }
+.w-panelu .predkosc b { font-size: 34px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .cel { font-size: 22px; } .km { font-size: 38px; } .info { padding: 6px 12px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mapa-ram">
+  <canvas id="c"></canvas><canvas id="o"></canvas>
+  <div class="gora">
+    <div class="manewr" id="manewr" hidden><span id="m-ikona"></span><div style="min-width:0"><div class="za" id="m-za"></div><div class="co" id="m-co"></div></div>
+      <div class="potem" id="m-potem" hidden><span id="m-potem-t"></span><span id="m-potem-i"></span></div></div>
+    <div class="przyciski">
+      <button id="b-zoom" aria-label="przybliżenie">ŚREDNIO</button>
+      <button id="b-3d" aria-label="widok 3D">3D</button>
+      <button id="b-obrot" class="on" aria-label="obrót mapy">N</button>
+      <button id="b-noc" aria-label="tryb nocny">☾</button>
+      <button id="b-pelny" aria-label="pełny ekran">⛶</button>
+      <button id="b-panel" aria-label="cały panel" hidden>⇄</button>
+    </div>
+  </div>
+  <div class="predkosc" id="predkosc"><div><b class="obrys" id="v">0</b><small id="v-j"></small></div><div class="znak" id="limit" hidden></div></div>
+  <div class="komunikat" id="komunikat"><div><b id="kom-t">Ładuję mapę…</b><span id="kom-o"></span></div></div>
+  <div class="dostawa" id="dostawa"><h2>Dostawa<br>zaliczona!</h2><div class="plus" id="plus"></div></div>
+</div>
+
+<div class="info">
+  <div class="lewa"><div class="cel" id="cel">–</div><div class="firma"><span class="kasa" id="kasa"></span><span id="firma"></span></div></div>
+  <div><div class="km" id="km">–</div><div class="czas" id="czas"></div></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const DEMO = new URLSearchParams(location.search).has("demo");
+const W_PANELU = new URLSearchParams(location.search).has("w-panelu");
+// samodzielna mapa (tryb „Sam GPS”): ⇄ wraca do całego panelu na tym urządzeniu
+if (!W_PANELU && !new URLSearchParams(location.search).has("obs")) {
+  $("b-panel").hidden = false;
+  $("b-panel").onclick = () => { try { localStorage.setItem("tryb_urzadzenia", "panel"); } catch (e) {} location.href = "/" + (PL ? "" : "?lang=en"); };
+}
+if (W_PANELU) { $("b-pelny").hidden = true; document.documentElement.classList.add("w-panelu"); }
+if (new URLSearchParams(location.search).has("obs")) document.documentElement.classList.add("obs");   // stream: bez przycisków
+const PL = !(new URLSearchParams(location.search).get("lang") === "en" || !(navigator.language || "").startsWith("pl"));
+const T = PL
+  ? { laduje: "Ładuję mapę…", brak: "Brak mapy dla tej gry", brak_o: "Na komputerze, na stronie startowej panelu, kliknij <b>Zbuduj mapę</b> (krok 3, raz, ok. 3–4 min).",
+      czekam: "Czekam na grę…", czekam_o: "Uruchom ATS/ETS2 z wtyczką telemetrii.", brak_celu: "Bez zlecenia", w_realu: "w realu", licze: "Liczę trasę…", bez_trasy: "Brak trasy", cel_spoza: "cel spoza mapy (event albo mod)", dostawa: "Dostawa\nzaliczona!", cel_gry: "Cel z gry", okolice: "okolice" }
+  : { laduje: "Loading map…", brak: "No map for this game yet", brak_o: "On the PC, on the panel start page, click <b>Build map</b> (step 3, once, ~3–4 min).",
+      czekam: "Waiting for the game…", czekam_o: "Start ATS/ETS2 with the telemetry plugin.", brak_celu: "No job", w_realu: "real time", licze: "Calculating route…", bez_trasy: "No route", cel_spoza: "destination not on the map (event or mod)", dostawa: "Delivery\ncomplete!", cel_gry: "In-game destination", okolice: "near" };
+$("dostawa").querySelector("h2").innerText = T.dostawa;
+
+function komunikat(tytul, opis) {
+  $("komunikat").hidden = !tytul;
+  if (tytul) { $("kom-t").textContent = tytul; $("kom-o").innerHTML = opis || ""; }
+}
+
+// ---------------- mapa z pliku ----------------
+let MAPA = null, gra = "ats";
+const kafleCache = new Map();   // "cx,cy" -> { drogi: [Path2D x3], skrz: Path2D }
+const firmyPoz = new Map();     // "miasto.firma" -> [x, y]
+
+function sciezka(pak, zamknij) {          // [typ, x0, y0, dx, dy, ...] -> Path2D (współrzędne gry)
+  const p = new Path2D(); let x = pak[1], y = pak[2]; p.moveTo(x, y);
+  for (let i = 3; i < pak.length; i += 2) { x += pak[i]; y += pak[i + 1]; p.lineTo(x, y); }
+  if (zamknij) p.closePath();
+  return p;
+}
+function kafel(cx, cy) {
+  const k = cx + "," + cy;
+  if (kafleCache.has(k)) return kafleCache.get(k);
+  const src = MAPA.kafle[k];
+  let v = null;
+  if (src) {
+    v = { drogi: [new Path2D(), new Path2D(), new Path2D()], skrz: new Path2D(), obsz: [] };
+    for (const d of src.d) v.drogi[Math.min(2, d[0])].addPath(sciezka(d));
+    for (const s of src.s) v.skrz.addPath(sciezka(s, true));
+    for (const o of src.o || []) v.obsz.push({ kol: Math.floor(o[0] / 10), z: o[0] % 10, p: sciezka(o, true) });
+    v.obsz.sort((a, b) => a.z - b.z);
+  }
+  kafleCache.set(k, v);
+  return v;
+}
+
+async function zaladujMape() {
+  komunikat(T.laduje);
+  try {
+    if (!DEMO) gra = ((await (await fetch("/gra")).json()).gra) || "ats";
+    const r = await fetch("/mapa/" + (gra === "ets2" ? "ets2" : "ats"));
+    if (!r.ok) { komunikat(T.brak, T.brak_o); setTimeout(zaladujMape, 10000); return; }
+    MAPA = await r.json();
+  } catch (e) { komunikat(T.brak, T.brak_o); setTimeout(zaladujMape, 10000); return; }
+  kafleCache.clear(); firmyPoz.clear();
+  for (const [firma, miasto, x, y] of MAPA.firmy) firmyPoz.set(miasto + "." + firma, [x, y]);
+  komunikat(null);
+  if (DEMO) startDemo();
+}
+// gra mogła wystartować (albo zmienić się ETS2 <-> ATS) po otwarciu strony: co 5 s sprawdzamy i przeładowujemy mapę
+if (!DEMO) setInterval(async () => {
+  try { const g = (await (await fetch("/gra")).json()).gra; if (g && g !== gra && MAPA) zaladujMape(); } catch (e) {}
+}, 5000);
+
+// ---------------- telemetria (co 200 ms, wygładzana do 60 klatek) ----------------
+let info = null, probki = [], wToku = false, bylNaZleceniu = false, ostatniDystans = 99, ostatniZarobek = 0;
+async function czytaj() {
+  if (DEMO || wToku || document.hidden) return;
+  wToku = true;
+  try {
+    const d = (await (await fetch("/telemetria", AbortSignal.timeout ? { signal: AbortSignal.timeout(2000) } : {})).json()).ets2;
+    przyjmij(d && d.info);
+  } catch (e) { przyjmij(null); }
+  finally { wToku = false; }
+}
+function przyjmij(i) {
+  info = i;
+  if (!i || !i.poz) { if (MAPA) komunikat(T.czekam, T.czekam_o); return; }
+  if (MAPA) komunikat(null);
+  probki.push({ t: performance.now(), x: i.poz[0], y: i.poz[1], h: i.poz[2] });
+  if (probki.length > 4) probki.shift();
+  // dostawa zaliczona: zlecenie zniknęło tuż przy celu
+  if (bylNaZleceniu && !i.na_zleceniu && ostatniDystans < 3) dostawa(ostatniZarobek);
+  bylNaZleceniu = i.na_zleceniu;
+  if (i.na_zleceniu) { ostatniDystans = i.do_celu_km; ostatniZarobek = i.zarobek; }
+  hud();
+}
+setInterval(czytaj, 200);
+
+// ---------------- nawigacja (trasa + manewry z silnika na PC) ----------------
+let NAWI = null, nawiWToku = false;
+async function czytajNawi() {
+  if (DEMO || nawiWToku || document.hidden) return;
+  nawiWToku = true;
+  try { NAWI = await (await fetch("/nawigacja", AbortSignal.timeout ? { signal: AbortSignal.timeout(2500) } : {})).json(); }
+  catch (e) { NAWI = null; }
+  finally { nawiWToku = false; pokazManewr(); }
+}
+setInterval(czytajNawi, 1000);
+// strzałki manewrów (kierunki jak w nawigatorze truckermudgeon: 0 prosto, 1-4 lewo, 11-14 prawo, 21-28 rondo, -1 włączanie, -3 cel, -4 prom)
+function strzalka(k, nr) {
+  const sw = 'fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"';
+  const grot = (x, y, a) => `<path d="M${x} ${y} l${7 * Math.cos(a + 2.5)} ${7 * Math.sin(a + 2.5)} M${x} ${y} l${7 * Math.cos(a - 2.5)} ${7 * Math.sin(a - 2.5)}" ${sw}/>`;
+  let d;
+  if (k === -3) return `<svg viewBox="0 0 48 48"><path d="M14 42V8 M14 9h20l-5 7 5 7H14" ${sw}/></svg>`;
+  if (k === -4) return `<svg viewBox="0 0 48 48"><path d="M6 30h36l-5 9H11z M16 30V18h16v12 M24 18v-8" ${sw}/></svg>`;
+  if (k >= 21 && k <= 29) return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9" ${sw}/><path d="M24 44V33" ${sw}/>` +
+    `<text x="24" y="29" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Saira Condensed">${nr || ""}</text></svg>`;
+  const prawo = k >= 11 && k <= 14, typ = prawo ? k - 10 : k;   // 1 lekko, 2 skręt, 3 ostro, 4 zawracanie
+  const z = prawo ? 1 : -1;
+  if (k === 0 || k === -1 || k === -2) d = [`M24 44V8`, grot(24, 7, -Math.PI / 2)];
+  else if (typ === 1) d = [`M24 44V26 L${24 + 12 * z} 10`, grot(24 + 12 * z, 9, z > 0 ? -1.0 : -2.14)];
+  else if (typ === 2) d = [z > 0 ? "M16 44V24 Q16 16 24 16 H40" : "M32 44V24 Q32 16 24 16 H8", grot(z > 0 ? 41 : 7, 16, z > 0 ? 0 : Math.PI)];
+  else if (typ === 3) d = [`M${24 - 8 * z} 8V30 L${24 + 10 * z} 42`, grot(24 + 10 * z, 43, z > 0 ? 0.9 : 2.24)];
+  else d = [`M${24 + 8 * z} 44V18 Q${24 + 8 * z} 8 24 8 Q${24 - 8 * z} 8 ${24 - 8 * z} 18 V30`, grot(24 - 8 * z, 31, Math.PI / 2)];
+  return `<svg viewBox="0 0 48 48"><path d="${d[0]}" ${sw}/>${d[1]}</svg>`;
+}
+function dystans(m) {
+  if (usa()) { const mi = m / 1609.34; return mi < 0.1 ? [Math.max(50, Math.round(m * 3.281 / 50) * 50), "ft"] : [mi < 10 ? mi.toFixed(1).replace(".", PL ? "," : ".") : Math.round(mi), "mi"]; }
+  return m < 1000 ? [Math.max(10, Math.round(m / (m < 300 ? 10 : 50)) * (m < 300 ? 10 : 50)), "m"] : [(m / 1000 < 10 ? (m / 1000).toFixed(1).replace(".", PL ? "," : ".") : Math.round(m / 1000)), "km"];
+}
+const OPIS = PL
+  ? { 0: "prosto", 1: "lekko w lewo", 2: "w lewo", 3: "ostro w lewo", 4: "zawróć", 11: "lekko w prawo", 12: "w prawo", 13: "ostro w prawo", 14: "zawróć",
+      "-1": "włącz się do ruchu", "-3": "cel", "-4": "prom", rondo: "rondo, zjazd", za: "za" }
+  : { 0: "straight", 1: "slight left", 2: "turn left", 3: "sharp left", 4: "U-turn", 11: "slight right", 12: "turn right", 13: "sharp right", 14: "U-turn",
+      "-1": "merge", "-3": "destination", "-4": "ferry", rondo: "roundabout, exit", za: "in" };
+function pokazManewr() {
+  const m = NAWI && NAWI.manewr;
+  // bez manewru, ale na zleceniu: szary pasek ze stanem (liczę / brak trasy), żeby było wiadomo, czemu nie prowadzi
+  const stan = !m && NAWI && info && (info.na_zleceniu || NAWI.cel_gra) ? (NAWI.licze ? T.licze : NAWI.blad ? T.bez_trasy : null) : null;
+  $("manewr").hidden = !m && !stan;
+  $("manewr").classList.toggle("bez-trasy", !m && !!stan);
+  if (!m) {
+    if (stan) { $("m-ikona").innerHTML = strzalka(0); $("m-za").textContent = stan; $("m-co").textContent = NAWI.blad && /nie znam firmy/.test(NAWI.blad) ? T.cel_spoza : ""; $("m-potem").hidden = true; }
+    return;
+  }
+  const rondo = m.kierunek >= 21 && m.kierunek <= 29;
+  $("m-ikona").innerHTML = strzalka(m.kierunek, m.zjazd);
+  const [v, j] = dystans(m.za_m);
+  $("m-za").innerHTML = `${v}<small>${j}</small>`;
+  $("m-co").textContent = (rondo ? `${OPIS.rondo} ${m.zjazd || ""}` : OPIS[m.kierunek] ?? "") + (m.tekst ? ` · ${m.tekst}` : "");
+  const pt = NAWI.potem;
+  const blisko = pt && pt.za_m - m.za_m < 400;   // „potem” tylko gdy następny manewr jest zaraz po tym
+  $("m-potem").hidden = !blisko;
+  if (blisko) { $("m-potem-t").textContent = PL ? "potem" : "then"; $("m-potem-i").innerHTML = strzalka(pt.kierunek, pt.zjazd); }
+}
+
+// pozycja z opóźnieniem 200 ms, płynnie między próbkami (kurs po najkrótszym łuku)
+function pozycjaTeraz() {
+  if (!probki.length) return null;
+  const t = performance.now() - 200;
+  let a = probki[0], b = probki[probki.length - 1];
+  for (let k = 1; k < probki.length; k++) if (probki[k].t >= t) { a = probki[k - 1]; b = probki[k]; break; }
+  const u = b.t === a.t ? 1 : Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t)));
+  let dh = b.h - a.h; dh -= Math.round(dh);
+  return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, h: a.h + dh * u };
+}
+
+// ---------------- jednostki i HUD ----------------
+const usa = () => gra !== "ets2";
+const liczba = x => Math.round(x).toLocaleString(PL ? "pl-PL" : "en-US");
+function czasTxt(min) { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${m} min` : `${m} min`; }
+function hud() {
+  const i = info; if (!i) return;
+  const v = usa() ? i.kmh * 0.621371 : i.kmh, lim = usa() ? Math.round(i.limit * 0.621371 / 5) * 5 : i.limit;
+  $("v").textContent = Math.round(v); $("v-j").textContent = usa() ? "MPH" : "KM/H";
+  $("limit").hidden = !(i.limit > 0); $("limit").textContent = lim;
+  $("predkosc").classList.toggle("za-szybko", i.limit > 0 && i.kmh > i.limit + 2);
+  if (i.na_zleceniu || i.do_celu_km > 0) {
+    const cg = !i.na_zleceniu && NAWI && NAWI.cel_gra;   // free roam: cel ustawiony na mapie w grze (silnik czyta go z zapisu gry)
+    $("cel").textContent = cg ? T.cel_gry : i.cel_miasto || (MAPA && MAPA.miasta_tok[i.cel_miasto_id]) || "–";
+    $("firma").textContent = cg ? `${T.okolice} ${cg.miasto}` : [i.cel_firma, i.ladunek].filter(Boolean).join(" · ");
+    const d = usa() ? i.do_celu_km * 0.621371 : i.do_celu_km;
+    $("km").innerHTML = `${d >= 10 ? liczba(d) : d.toFixed(1).replace(".", PL ? "," : ".")}<small>${usa() ? "MI" : "KM"}</small>`;
+    const real = i.skala_czasu > 0 ? i.do_celu_min / i.skala_czasu : 0;
+    $("czas").textContent = czasTxt(i.do_celu_min) + (real ? ` · ≈ ${czasTxt(real)} ${T.w_realu}` : "");
+  } else { $("cel").textContent = T.brak_celu; $("firma").textContent = ""; $("km").textContent = "–"; $("czas").textContent = ""; }
+  $("kasa").textContent = i.na_zleceniu && i.zarobek > 0 ? (usa() ? "$" + liczba(i.zarobek) : liczba(i.zarobek) + " €") : "";
+}
+function dostawa(kwota) {
+  const el = $("dostawa"), t0 = performance.now();
+  el.classList.add("on");
+  (function licz(t) {
+    const k = Math.min(1, (t - t0) / 1400), v = kwota * (1 - Math.pow(1 - k, 3));
+    $("plus").textContent = kwota > 0 ? "+" + (usa() ? "$" + liczba(v) : liczba(v) + " €") : "";
+    if (k < 1) requestAnimationFrame(licz);
+  })(t0);
+  setTimeout(() => el.classList.remove("on"), 4500);
+}
+
+// ---------------- rysowanie ----------------
+// Dwie warstwy: #c = sama mapa (w 3D pochylona przez CSS, liczy to karta graficzna telefonu),
+// #o = napisy, ikony i strzałka, zawsze proste (ich pozycje przeliczamy przez to samo pochylenie).
+const cv = $("c"), ctx = cv.getContext("2d"), ov = $("o"), octx = ov.getContext("2d");
+const ZOOMY = [ // metry gry na krótszym boku ekranu: na postoju i przy 110 km/h (płynnie pomiędzy)
+  { pl: "BLISKO", en: "CLOSE", min: 40, max: 100 },
+  { pl: "ŚREDNIO", en: "MEDIUM", min: 70, max: 180 },
+  { pl: "DALEKO", en: "FAR", min: 200, max: 500 },
+];
+let zoomNr = Math.min(2, Number(localStorage.getItem("gps_zoom_v2") ?? 1) || 0);
+let tryb3d = localStorage.getItem("gps_3d") === "1";
+let obrot = localStorage.getItem("gps_polnoc") !== "1";
+let noc = localStorage.getItem("gps_noc") === "1", skalaGl = null, ukladMapy = "";
+// ?obs (źródło przeglądarki w OBS): ustawienia z adresu, bo OBS ma własną pamięć, np. /gps?obs&zoom=1&3d=1&noc=0
+{ const q = new URLSearchParams(location.search), wl = v => v !== "0" && v !== "false";
+  if (q.has("zoom")) zoomNr = Math.max(0, Math.min(2, Number(q.get("zoom")) || 0));
+  if (q.has("3d")) tryb3d = wl(q.get("3d"));
+  if (q.has("noc")) noc = wl(q.get("noc"));
+  if (q.has("polnoc")) obrot = !wl(q.get("polnoc")); }
+const KAT3D = 52 * Math.PI / 180;      // pochylenie mapy w 3D (kamera nisko za ciężarówką, jak nawigacja w telefonie)
+const KOL = () => noc
+  ? { lad: "#1b2024", skrz: "#4c5359", brzeg: "#0d1012", d: ["#4c5359", "#5a6168", "#6b7278"], tekst: "#c9cbcc", obsz: ["#3d4348", "#2c3236", "#22282b", "#1f2e22"] }
+  : { lad: "#3a4740", skrz: "#9aa0a4", brzeg: "#232a2e", d: ["#9aa0a4", "#b3b8bb", "#c9cdcf"], tekst: "#fff", obsz: ["#7d8387", "#5d6862", "#4a5650", "#47623f"] };
+const SZER = [8, 13, 18];              // szerokość drogi w metrach gry: lokalna, dwujezdniowa, autostrada
+const MIN_PX = [1.6, 2.4, 3.2];        // ale nie cieniej niż tyle pikseli przy oddaleniu
+const BLIP = { F: ["#e8463a", "F"], P: ["#3a7fe0", "P"], S: ["#8a8a8a", "S"], W: ["#7a5cc0", "W"], G: ["#5fbf4a", "G"], D: ["#5fbf4a", "D"], R: ["#d0742f", "R"], T: ["#c9a227", "$"], A: ["#4a9a5a", "A"] };
+
+function ikona(x, y, kol, znak, r) {
+  const c = octx; c.save(); c.translate(x, y); c.lineWidth = 2.5; c.strokeStyle = "#000";
+  c.fillStyle = kol; c.fillRect(-r, -r, 2 * r, 2 * r); c.strokeRect(-r, -r, 2 * r, 2 * r);
+  c.fillStyle = "#fff"; c.font = `800 ${r * 1.3}px "Saira Condensed", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(znak, 0, 1); c.restore();
+}
+function znacznikCelu(x, y, r) {
+  const c = octx; c.save(); c.translate(x, y); c.lineWidth = 2.5; c.strokeStyle = "#000";
+  c.beginPath(); c.arc(0, 0, r + 2, 0, 7); c.fillStyle = "#ffcc33"; c.fill(); c.stroke();
+  c.fillStyle = "#000"; c.fillRect(-2, -r + 2, 4, r * 1.3); c.restore();
+}
+
+// Pochylona warstwa 3D jest składana przez GPU w rozmiarze ekranowym (CSS × dpr). Starsze telefony (np. Motorola One:
+// limit 4096 px) ucinały jej dół = czarny pas pod ciężarówką po przejściu na pełny ekran. Warstwa nie może być większa.
+const MAX_WARSTWA = (() => { try { const g = document.createElement("canvas").getContext("webgl");
+  return Math.min(8192, (g && g.getParameter(g.MAX_TEXTURE_SIZE)) || 4096) - 64; } catch (e) { return 4032; } })();
+function rysuj() {
+  requestAnimationFrame(rysuj);
+  const dpr = window.devicePixelRatio || 1, W = ov.clientWidth, H = ov.clientHeight;
+  if (!W || !H) return;
+  // ciężarówka na ekranie: nisko (jak w GTA V), w 3D jeszcze niżej, przy północy u góry na środku
+  const tx = W / 2, ty = H * (tryb3d ? 0.8 : obrot ? 0.68 : 0.5);
+  // warstwa mapy: w 3D większa (pochylona sięga dalej w głąb), w mniejszej rozdzielczości (i tak jest rozmyta)
+  // w 3D mapa sięga 3 wysokości ekranu w przód; dalej (pod horyzontem) zasłania ją mgła/niebo rysowane na górze
+  // za duża warstwa traci daleki koniec (górę, pod mgłą horyzontu), część przy ciężarówce zostaje
+  const Wm = tryb3d ? Math.min(W * 3, MAX_WARSTWA / dpr) : W, Hm = tryb3d ? Math.min(H * 3.35, MAX_WARSTWA / dpr) : H;
+  const oy = Hm - (H - ty) * (tryb3d ? 1.7 : 1), P = H * 1.3;
+  const dm = tryb3d ? 1 : dpr;
+  const uklad = [W, H, tryb3d, obrot, dpr].join();
+  if (uklad !== ukladMapy) {
+    ukladMapy = uklad;
+    cv.style.width = Wm + "px"; cv.style.height = Hm + "px";
+    cv.style.left = 4 + tx - Wm / 2 + "px"; cv.style.top = 4 + ty - oy + "px";
+    cv.style.transformOrigin = `${Wm / 2}px ${oy}px`;
+    cv.style.transform = tryb3d ? `perspective(${P}px) rotateX(${KAT3D}rad)` : "none";
+    cv.width = Math.round(Wm * dm); cv.height = Math.round(Hm * dm);
+    ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr);
+  }
+  const K = KOL();
+  ctx.setTransform(dm, 0, 0, dm, 0, 0); ctx.fillStyle = K.lad; ctx.fillRect(0, 0, Wm, Hm);
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.clearRect(0, 0, W, H);
+  const p = DEMO ? demoPoz() : pozycjaTeraz();
+  if (!MAPA || !p) return;
+
+  // przybliżenie z wybranego trybu, płynnie oddala się z prędkością
+  const kmh = info ? info.kmh : 0, z = ZOOMY[zoomNr];
+  const widac = z.min + (z.max - z.min) * Math.min(1, kmh / 110);
+  const cel = Math.min(W, H) / widac;
+  skalaGl = skalaGl === null ? cel : skalaGl + (cel - skalaGl) * 0.06;
+  const s = skalaGl, cmx = Wm / 2, cmy = oy;
+  const kat = p.h * 2 * Math.PI;                                       // kurs gry: 0 = północ, rośnie przeciwnie do zegara
+  const rot = obrot || tryb3d ? kat : 0;                                 // 3D zawsze „przodem do kierunku jazdy”
+
+  ctx.save(); ctx.translate(cmx, cmy); ctx.scale(s, s); ctx.rotate(rot); ctx.translate(-p.x, -p.y);
+  ctx.lineJoin = ctx.lineCap = "round";
+  const zasieg = Math.hypot(Wm, Hm) / s, S = MAPA.siatka;            // które kwadraty siatki widać (z zapasem na obrót)
+  const kx0 = Math.floor((p.x - zasieg) / S), kx1 = Math.floor((p.x + zasieg) / S);
+  const ky0 = Math.floor((p.y - zasieg) / S), ky1 = Math.floor((p.y + zasieg) / S);
+  const widoczne = [];
+  for (let kx = kx0; kx <= kx1; kx++) for (let ky = ky0; ky <= ky1; ky++) { const k = kafel(kx, ky); if (k) widoczne.push(k); }
+  for (const k of widoczne) for (const o of k.obsz) { ctx.fillStyle = K.obsz[o.kol] || K.obsz[1]; ctx.fill(o.p); }   // place, parkingi
+  for (let t = 0; t < 3; t++) {        // obrys dróg
+    ctx.strokeStyle = K.brzeg; ctx.lineWidth = Math.max(SZER[t], MIN_PX[t] / s) + 3.5 / s;
+    for (const k of widoczne) ctx.stroke(k.drogi[t]);
+  }
+  ctx.fillStyle = K.skrz; for (const k of widoczne) ctx.fill(k.skrz);
+  for (let t = 0; t < 3; t++) {        // jezdnie (autostrady na wierzchu)
+    ctx.strokeStyle = K.d[t]; ctx.lineWidth = Math.max(SZER[t], MIN_PX[t] / s);
+    for (const k of widoczne) ctx.stroke(k.drogi[t]);
+  }
+  if (NAWI && NAWI.trasa && NAWI.trasa.length >= 2) {   // trasa: od ciężarówki po punktach z silnika nawigacji
+    const L = NAWI.trasa, sc = new Path2D(); sc.moveTo(p.x, p.y);
+    for (let k = 0; k < L.length; k += 2) sc.lineTo(L[k], L[k + 1]);
+    ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(13, 9 / s); ctx.stroke(sc);
+    ctx.strokeStyle = "#b14cff"; ctx.lineWidth = Math.max(8, 5.5 / s); ctx.stroke(sc);
+  }
+  ctx.restore();
+
+  // punkty: współrzędne gry -> warstwa mapy -> (w 3D przez pochylenie) -> ekran
+  const c = Math.cos(rot), sn = Math.sin(rot), sk = Math.sin(KAT3D), ck = Math.cos(KAT3D);
+  const naEkran = (x, y) => {
+    const wx = (x - p.x) * s, wy = (y - p.y) * s;
+    const mx = wx * c - wy * sn, my = wx * sn + wy * c;                 // względem ciężarówki, na płaskiej mapie
+    if (!tryb3d) return [tx + mx, ty + my];
+    const mian = P - my * sk;
+    if (mian < P * 0.2) return [tx + mx * 5, ty + 9999];               // za plecami, poza ekranem
+    const f = P / mian;
+    return [tx + mx * f, ty + my * ck * f];
+  };
+  const m = 16, gora = 110;
+  const naKrawedz = (dx, dy) => {
+    let t = Infinity;
+    if (dx > 0) t = Math.min(t, (W - m - tx) / dx); if (dx < 0) t = Math.min(t, (m - tx) / dx);
+    if (dy > 0) t = Math.min(t, (H - m - ty) / dy); if (dy < 0) t = Math.min(t, (gora - ty) / dy);
+    return [tx + dx * t, ty + dy * t];
+  };
+
+  // nazwy miast
+  octx.font = '800 18px "Saira Condensed", sans-serif'; octx.textAlign = "center"; octx.textBaseline = "middle";
+  octx.lineWidth = 4; octx.strokeStyle = "#000"; octx.fillStyle = K.tekst;
+  for (const [nazwa, x, y] of MAPA.miasta) {
+    const [ex, ey] = naEkran(x, y);
+    if (ex < -100 || ex > W + 100 || ey < -20 || ey > H + 20) continue;
+    octx.strokeText(nazwa.toUpperCase(), ex, ey); octx.fillText(nazwa.toUpperCase(), ex, ey);
+  }
+  // stacje, parkingi, serwisy: zawsze; przy oddaleniu mniejsze, a dealerzy/rekrutacja/garaże dopiero z bliska
+  const rIk = s > 0.25 ? 9 : 7;
+  for (const [typ, x, y] of MAPA.obiekty) {
+    if (s <= 0.25 && "GDR".includes(typ)) continue;
+    const [ex, ey] = naEkran(x, y);
+    if (ex < m || ex > W - m || ey < gora || ey > H - m) continue;
+    const b = BLIP[typ]; if (b) ikona(ex, ey, b[0], b[1], rIk);
+  }
+  // cel zlecenia: znacznik, poza ekranem przyklejony do krawędzi w swoim kierunku
+  const celPoz = (info && info.cel_firma_id && firmyPoz.get(info.cel_miasto_id + "." + info.cel_firma_id))
+    || (NAWI && NAWI.cel_gra && [NAWI.cel_gra.x, NAWI.cel_gra.z]);   // albo cel ustawiony w grze (free roam)
+  if (celPoz) {
+    let [ex, ey] = naEkran(celPoz[0], celPoz[1]);
+    const poza = ex < m || ex > W - m || ey < gora || ey > H - m;
+    if (poza) {   // kierunek liczony na płaskiej mapie, żeby w 3D cel za horyzontem też wskazywał dobrze
+      const wx = celPoz[0] - p.x, wy = celPoz[1] - p.y;
+      [ex, ey] = naKrawedz(wx * c - wy * sn, wx * sn + wy * c);
+    }
+    znacznikCelu(ex, ey, poza ? 8 : 11);
+  }
+  // północ
+  if (rot) {
+    const [nX, nY] = naKrawedz(sn * 1000, -c * 1000);
+    octx.beginPath(); octx.arc(nX, nY, 12, 0, 7); octx.fillStyle = "#111"; octx.fill(); octx.lineWidth = 2; octx.strokeStyle = "#fff"; octx.stroke();
+    octx.fillStyle = "#fff"; octx.font = '800 15px "Saira Condensed", sans-serif'; octx.fillText("N", nX, nY + 1);
+  }
+  // horyzont w 3D: mgła przechodząca w niebo, zasłania koniec mapy
+  if (tryb3d) {
+    const g = octx.createLinearGradient(0, 0, 0, H * 0.3);
+    g.addColorStop(0, noc ? "#06090c" : "#5d7f99"); g.addColorStop(0.55, noc ? "rgba(6,9,12,.85)" : "rgba(93,127,153,.8)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    octx.fillStyle = g; octx.fillRect(0, 0, W, H * 0.3);
+  }
+  // ciężarówka z góry (jak samochodzik w Mapach Google): w skali mapy, ale nie mniejsza/większa niż 50/90 px
+  rysujCiezarowke(tx, ty, rot ? 0 : -kat, Math.max(50, Math.min(90, 16.5 * s)));
+}
+function rysujCiezarowke(x, y, obr, dl) {
+  const c = octx, k = dl / 46;               // rysunek liczony na 46 px długości, przód = góra
+  c.save(); c.translate(x, y); c.rotate(obr); if (tryb3d) c.scale(1.1, 0.85); c.scale(k, k);
+  const pr = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+  c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 8; c.shadowOffsetY = 3;
+  pr(-9, -6, 18, 30, 2); c.fillStyle = "#e9e9e6"; c.fill();             // naczepa
+  c.shadowColor = "transparent";
+  c.lineWidth = 2.2; c.strokeStyle = "#000"; c.stroke();
+  c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 1;                   // żeberka na dachu naczepy
+  for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-7, -1 + i * 5.5); c.lineTo(7, -1 + i * 5.5); c.stroke(); }
+  c.fillStyle = "#111"; c.fillRect(-2, -9, 4, 4);                       // siodło
+  pr(-9, -23, 18, 15, 3.5); c.fillStyle = "#d0742f"; c.fill();          // kabina w kolorze panelu
+  c.lineWidth = 2.2; c.strokeStyle = "#000"; c.stroke();
+  pr(-7, -21.5, 14, 4.5, 1.5); c.fillStyle = "#1d2a33"; c.fill();       // szyba
+  c.fillStyle = "#000"; c.fillRect(-11.5, -19, 2.5, 3); c.fillRect(9, -19, 2.5, 3);   // lusterka
+  c.fillStyle = "#fff7c2"; c.fillRect(-8, -23.6, 3.5, 1.6); c.fillRect(4.5, -23.6, 3.5, 1.6);   // światła
+  c.restore();
+}
+requestAnimationFrame(rysuj);
+
+// ---------------- przyciski (duże, żeby trafić w trakcie jazdy) ----------------
+function pokazPrzyciski() {
+  $("b-zoom").textContent = ZOOMY[zoomNr][PL ? "pl" : "en"];
+  $("b-3d").textContent = tryb3d ? "3D" : "2D"; $("b-3d").classList.toggle("on", tryb3d);
+  $("b-obrot").classList.toggle("on", obrot); $("b-obrot").hidden = tryb3d;   // 3D zawsze jedzie przodem
+  $("b-noc").classList.toggle("on", noc);
+}
+$("b-zoom").onclick = () => { zoomNr = (zoomNr + 1) % ZOOMY.length; localStorage.setItem("gps_zoom_v2", zoomNr); pokazPrzyciski(); };
+$("b-3d").onclick = () => { tryb3d = !tryb3d; localStorage.setItem("gps_3d", tryb3d ? "1" : "0"); pokazPrzyciski(); };
+$("b-obrot").onclick = () => { obrot = !obrot; localStorage.setItem("gps_polnoc", obrot ? "0" : "1"); pokazPrzyciski(); };
+$("b-noc").onclick = () => { noc = !noc; localStorage.setItem("gps_noc", noc ? "1" : "0"); pokazPrzyciski(); };
+pokazPrzyciski();
+$("b-pelny").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
+// ekran nie gaśnie w trakcie jazdy (działa przez localhost/USB; po Wi-Fi przeglądarka może nie pozwolić)
+async function nieGas() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && nieGas());
+document.addEventListener("click", nieGas, { once: true });
+
+// ---------------- demo (?demo): jazda po najdłuższej autostradzie z pliku ----------------
+let demoTrasa = null, demoT0 = 0;
+function startDemo() {
+  let naj = null;
+  for (const k of Object.values(MAPA.kafle)) for (const d of k.d) if (d[0] === 2 && (!naj || d.length > naj.length)) naj = d;
+  const pts = []; let x = naj[1], y = naj[2]; pts.push([x, y]);
+  for (let i = 3; i < naj.length; i += 2) { x += naj[i]; y += naj[i + 1]; pts.push([x, y]); }
+  const seg = []; let cal = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push({ a: pts[i - 1], b: pts[i], d, s: cal }); cal += d; }
+  demoTrasa = { seg, cal }; demoT0 = performance.now();
+  const [fm, mi, fx, fy] = MAPA.firmy.reduce((n, f) => Math.hypot(f[2] - pts.at(-1)[0], f[3] - pts.at(-1)[1]) < Math.hypot(n[2] - pts.at(-1)[0], n[3] - pts.at(-1)[1]) ? f : n);
+  setInterval(() => {
+    const p = demoPoz(); if (!p) return;
+    const zostalo = Math.max(0, demoTrasa.cal - ((performance.now() - demoT0) / 1000 * 27) % demoTrasa.cal) / 1000;
+    przyjmijDemo({ kmh: 97, limit: 105, skala_czasu: 19, na_zleceniu: true, zarobek: 14820, do_celu_km: zostalo, do_celu_min: zostalo / 97 * 60 * 19,
+      cel_miasto: MAPA.miasta_tok[mi] || mi, cel_firma: MAPA.nazwy_firm[fm] || fm, ladunek: "Demo", cel_miasto_id: mi, cel_firma_id: fm });
+    NAWI = demoNawi(); pokazManewr();
+  }, 200);
+}
+// demo: trasa = autostrada przed nami, manewr = najbliższy wyraźny łuk (zmiana kierunku > 25° na 150 m)
+function demoNawi() {
+  const s0 = ((performance.now() - demoT0) / 1000 * 27) % demoTrasa.cal, seg = demoTrasa.seg;
+  let i0 = seg.findIndex(g => s0 <= g.s + g.d); if (i0 < 0) return null;
+  const kier = g => Math.atan2(g.b[1] - g.a[1], g.b[0] - g.a[0]);
+  const trasa = []; let manewr = null;
+  for (let i = i0; i < seg.length && seg[i].s - s0 < 4000; i++) {
+    trasa.push(seg[i].b[0], seg[i].b[1]);
+    if (manewr || seg[i].s - s0 < 30) continue;
+    let j = i; while (j + 1 < seg.length && seg[j + 1].s - seg[i].s < 150) j++;
+    let d = kier(seg[j]) - kier(seg[i]); d = Math.atan2(Math.sin(d), Math.cos(d));
+    if (Math.abs(d) > 0.44) manewr = { kierunek: (d > 0 ? 10 : 0) + (Math.abs(d) > 1.1 ? 2 : 1), za_m: seg[i].s - s0, tekst: "" };
+  }
+  return { trasa, manewr: manewr || { kierunek: 0, za_m: Math.min(4000, demoTrasa.cal - s0), tekst: "" } };
+}
+function przyjmijDemo(i) { info = i; hud(); }
+function demoPoz() {
+  if (!demoTrasa) return null;
+  const s = ((performance.now() - demoT0) / 1000 * 27) % demoTrasa.cal;       // 27 m/s ≈ 97 km/h
+  const g = demoTrasa.seg.find(g => s <= g.s + g.d) || demoTrasa.seg.at(-1), u = g.d ? (s - g.s) / g.d : 0;
+  const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1];
+  let h = Math.atan2(-dx, -dy) / (2 * Math.PI); h -= Math.floor(h);
+  if (demoPoz.h === undefined) demoPoz.h = h;
+  let dh = h - demoPoz.h; dh -= Math.round(dh); demoPoz.h += dh * 0.08;
+  return { x: g.a[0] + dx * u, y: g.a[1] + dy * u, h: demoPoz.h };
+}
+
+zaladujMape();
+</script>
+</body>
+</html>

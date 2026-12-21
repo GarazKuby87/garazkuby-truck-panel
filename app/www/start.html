@@ -44,6 +44,13 @@
   .sciezka { color: var(--tekst-szary); font-size: 13px; word-break: break-all; }
   .wiersz .akcja + .akcja, .wiersz .znacznik + .akcja { margin-left: 6px; }
   .komunikat { color: var(--zolty); font-size: 15px; min-height: 1.4em; margin-top: 6px; }
+  .wsparcie { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border: 1px solid var(--akcent); border-radius: 12px; padding: 14px 18px; background: #1c1712; }
+  .wsparcie .tekst { flex: 1; min-width: 240px; }
+  .wsparcie b { display: block; font-size: 17px; margin-bottom: 3px; }
+  .wsparcie .male { margin: 0; }
+  .wsparcie a.przycisk { font: 700 14px var(--font); letter-spacing: 1px; text-transform: uppercase; text-decoration: none; border-radius: 8px; padding: 9px 14px; white-space: nowrap; }
+  .wsparcie a.yt { background: #e62117; color: #fff; }
+  .wsparcie a.tip { background: var(--akcent); color: #111; }
   .stopka { margin-top: 22px; color: var(--tekst-szary); font-size: 14px; }
   a { color: var(--akcent); }
   .uklad { grid-template-columns: 1fr 320px; }
@@ -71,6 +78,13 @@
   th { font: 600 12px var(--font); letter-spacing: 2px; text-transform: uppercase; color: var(--tekst-szary); }
   kbd { font: 700 14px var(--liczby); background: #2a2a2a; border: 1px solid var(--rama-jasna); border-bottom-width: 3px;
         border-radius: 5px; padding: 1px 7px; white-space: nowrap; }
+  .pasek-postepu { height: 8px; border-radius: 4px; background: #2a2a2a; overflow: hidden; margin-top: 6px; }
+  .pasek-postepu i { display: block; height: 100%; background: var(--akcent); transition: width .8s; }
+  .przel-wiersz { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .przel-wiersz input { width: 20px; height: 20px; accent-color: var(--akcent); }
+  a.pomin { font-size: 14px; color: var(--tekst-szary); }
+  .klucz b { font: 700 18px var(--liczby); letter-spacing: 2px; }
+  .klucz a { font-size: 13px; }
   .faq dt { font-weight: 700; margin-top: 10px; } .faq dd { margin: 2px 0 0; color: var(--tekst-szary); font-size: 16px; }
 </style>
 </head>
@@ -88,6 +102,8 @@
         <div class="tresc"><div class="opis" data-h="k1_opis"></div><div id="gry"></div></div></div>
       <div class="krok" id="krok2"><div class="nr">2</div><h3 data-t="k2"></h3>
         <div class="tresc"><div class="opis" data-h="k2_opis"></div><div id="wtyczki"></div></div></div>
+      <div class="krok" id="krok-gps"><div class="nr">3</div><h3 data-t="kg"></h3>
+        <div class="tresc"><div class="opis" data-h="kg_opis"></div><div id="gps"></div></div></div>
       <div class="krok" id="krok3"><div class="nr">3</div><h3 data-t="k3"></h3>
         <div class="tresc"><div class="opis" data-h="k3_opis"></div>
           <div class="wiersz"><div class="nazwa"><b data-t="zapora"></b></div><span id="zapora"></span></div></div></div>
@@ -108,7 +124,13 @@
       <div class="male" id="inne-adresy"></div>
       <p class="male" data-t="ta_sama_siec"></p>
       <p class="male"><span data-t="usb"></span> <b>http://localhost:<span id="port"></span></b></p>
+      <p class="male klucz"><span data-t="klucz_o"></span> <b id="klucz"></b><br><a href="#" id="nowy-klucz" data-t="nowy_klucz"></a></p>
     </div>
+  </div>
+  <div class="wsparcie">
+    <div class="tekst"><b data-t="wsparcie_h"></b><p class="male" data-t="wsparcie_opis"></p></div>
+    <a class="przycisk yt" href="https://www.youtube.com/@garazKuby?sub_confirmation=1" target="_blank" rel="noopener" data-t="wsparcie_yt"></a>
+    <a class="przycisk tip" href="https://tipply.pl/@garazkuby" target="_blank" rel="noopener" data-t="wsparcie_tip"></a>
   </div>
   <p class="stopka"><span id="wersja"></span> · Garaż Kuby</p>
 </div>
@@ -116,8 +138,14 @@
 <script>
 const TEKSTY = {
   pl: {
+    wsparcie_h: "Panel jest darmowy i taki zostanie 🚛",
+    wsparcie_opis: "Robię go sam po godzinach w garażu. Nowe wersje powstają z Waszych komentarzy na YouTube. Sub albo kawa to dla mnie sygnał, że warto robić dalej.",
+    wsparcie_yt: "▶ Subskrybuj", wsparcie_tip: "☕ Postaw kawę",
     wstep: "Zrób kroki po kolei. Pomarańczowa ramka pokazuje, co teraz. Zielony numer = zrobione. To okno i czarne okienko programu zostaw otwarte, dopóki grasz.",
-    zeskanuj: "Krok 4: zeskanuj telefonem", ta_sama_siec: "Telefon lub tablet musi być w tej samej sieci Wi-Fi co komputer (nie na danych komórkowych).",
+    zeskanuj: "Krok 5: zeskanuj telefonem",
+    klucz_o: "Kod QR ma w sobie klucz, dzięki któremu tylko Twoje urządzenia sterują grą. Klucz:",
+    nowy_klucz: "Odłącz wszystkie telefony i tablety (nowy kod)",
+    nowy_klucz_pyt: "Wszystkie telefony i tablety zostaną odłączone. Każde trzeba będzie połączyć, skanując nowy kod QR. Kontynuować?", ta_sama_siec: "Telefon lub tablet musi być w tej samej sieci Wi-Fi co komputer (nie na danych komórkowych).",
     usb: "Po kablu USB (debugowanie USB włączone):", zapora: "Reguła zapory Windows",
     jest: "gotowe", dodaj: "Dodaj regułę", zainstaluj: "Zainstaluj", nie_ma_gry: "nie znaleziono", wtyczka: "wtyczka telemetrii",
     wskaz: "Wskaż folder", zmien: "zmień folder", znaleziona: "znaleziona", teraz: "teraz",
@@ -129,8 +157,17 @@ const TEKSTY = {
     uac_nie: "Windows nie dał zgody (kliknięte „Nie” albo konto bez uprawnień administratora). Kliknij jeszcze raz i wybierz Tak, albo uruchom panel jako administrator.",
     k1: "Gra", k1_opis: "Panel sam szuka ETS 2 i ATS (Steam, inne sklepy, wszystkie dyski). Wystarczy jedna z gier. <b>Nie znalazł?</b> Kliknij <b>Wskaż folder</b> albo po prostu uruchom grę na chwilę: panel odczyta, skąd się włączyła.",
     k2: "Wtyczka do gry", k2_opis: "Dzięki niej panel widzi prędkość, paliwo, trasę i stan świateł. <b>Gra musi być wyłączona.</b> Kliknij <b>Zainstaluj</b> przy swojej grze.",
+    kg: "Mapa GPS", kg_opis: "Mapa z nawigacją na telefonie. Panel zbuduje ją <b>z plików Twojej gry</b> (raz, ok. 3–4 min na grę, ok. 700 MB na dysku), z Twoimi DLC. Trasę liczy do celu zlecenia albo do celu ustawionego na mapie w grze. Budowa idzie w tle: w tym czasie zrób kolejne kroki. Potrzebuje ok. 5 GB wolnej pamięci RAM: na komputerze z 8 GB zamknij na ten czas grę.",
+    zbuduj: "Zbuduj mapę", przebuduj: "Zbuduj od nowa", anuluj: "Anuluj", gotowa: "gotowa", brak_mapy: "brak mapy", nieaktualna: "gra się zmieniła",
+    nieaktualna_o: "Gra albo DLC dostały aktualizację: zbuduj mapę od nowa, żeby nowe drogi były na mapie.",
+    kroki_budowy: { parser: "Czytam pliki gry", mapa: "Składam drogi i skrzyżowania", eksport: "Robię lekką mapę dla telefonu", graf: "Liczę sieć dróg do nawigacji" },
+    budowa_ok: "Mapa gotowa. Odśwież GPS na telefonie.", budowa_anul: "Budowa przerwana, stara mapa została bez zmian.", budowa_blad: "Nie udało się zbudować mapy:",
+    trasa_wl: "Licz trasę i zakręty", trasa_o: "Silnik trasy działa w tle tylko podczas gry i zajmuje ok. 1,5 GB RAM. Na słabszym komputerze wyłącz: zostanie sama mapa.",
+    bez_narzedzi: "Brak folderu <b>gps</b> obok TruckPanel.exe. Rozpakuj całą paczkę zip, nie tylko plik exe.",
+    bez_trasy: "bez trasy", bez_trasy_o: "Mapa jest, ale bez sieci dróg do liczenia trasy. Zbuduj od nowa (z włączonym „Licz trasę”).",
+    pomin: "pomiń, nie chcę GPS", pominiete: "pominięte", min: "min", s: "s",
     k3: "Zapora Windows", k3_opis: "Bez tego Windows zwykle blokuje telefon. Kliknij <b>Dodaj regułę</b>, potem w okienku Windows <b>Tak</b>. Reguła wpuszcza tylko urządzenia z Twojej sieci domowej.",
-    k4: "Telefon albo tablet", k4_opis: "Zeskanuj kod QR aparatem telefonu (kod jest obok) i otwórz link. Wskazówka: w menu przeglądarki wybierz <b>Dodaj do ekranu głównego</b>, wtedy panel otwiera się jak aplikacja, na pełnym ekranie.",
+    k4: "Telefon albo tablet", k4_opis: "Zeskanuj kod QR aparatem telefonu (kod jest obok) i otwórz link. Przy pierwszym otwarciu wybierzesz, co ma pokazywać to urządzenie: <b>cały panel</b> (przyciski, wskaźniki i mapa) albo <b>sam GPS</b> na cały ekran. Każde urządzenie osobno, zmienisz to później. Wskazówka: w menu przeglądarki wybierz <b>Dodaj do ekranu głównego</b>, wtedy panel otwiera się jak aplikacja, na pełnym ekranie.",
     k5: "Graj", k5_opis: "Uruchom grę. Za <b>pierwszym</b> razem gra pokaże okienko o zaawansowanym SDK: kliknij <b>OK</b> (to nasza wtyczka). Panel sam przełączy się na ETS 2 albo ATS. Przyciski działają, gdy <b>okno gry jest aktywne</b> (kliknij w grę).",
     gra_status: "Gra", dziala: "działa", czekam: "czekam na grę",
     klawisze: "Jednorazowo: przypisz kilka klawiszy w grze",
@@ -157,8 +194,14 @@ const TEKSTY = {
           ["Działa wszystko poza jednym przyciskiem", "Masz tę akcję na kierownicy i gra skasowała klawisz z klawiatury. W Opcje → Sterowanie dopisz klawisz w drugim polu."]],
   },
   en: {
+    wsparcie_h: "The panel is free and will stay free 🚛",
+    wsparcie_opis: "I build it alone after hours in my garage. New versions come from your YouTube comments. A sub or a coffee tells me it is worth carrying on.",
+    wsparcie_yt: "▶ Subscribe", wsparcie_tip: "☕ Buy me a coffee",
     wstep: "Go through the steps in order. The orange frame shows what to do now, a green number means done. Keep this page and the black program window open while you play.",
-    zeskanuj: "Step 4: scan with your phone", ta_sama_siec: "Your phone or tablet must be on the same Wi-Fi as this PC (not on mobile data).",
+    zeskanuj: "Step 5: scan with your phone",
+    klucz_o: "The QR code contains a key, so only your devices can control the game. Key:",
+    nowy_klucz: "Disconnect all phones and tablets (new code)",
+    nowy_klucz_pyt: "All phones and tablets will be disconnected. Each one has to scan the new QR code. Continue?", ta_sama_siec: "Your phone or tablet must be on the same Wi-Fi as this PC (not on mobile data).",
     usb: "Over USB (USB debugging enabled):", zapora: "Windows Firewall rule",
     jest: "ready", dodaj: "Add rule", zainstaluj: "Install", nie_ma_gry: "not found", wtyczka: "telemetry plugin",
     wskaz: "Choose folder", zmien: "change folder", znaleziona: "found", teraz: "now",
@@ -170,8 +213,17 @@ const TEKSTY = {
     uac_nie: "Windows didn't allow it (“No” was clicked or the account has no admin rights). Click again and choose Yes, or run the panel as administrator.",
     k1: "Game", k1_opis: "The panel looks for ETS 2 and ATS by itself (Steam, other stores, all drives). One of the games is enough. <b>Not found?</b> Click <b>Choose folder</b> or simply start the game for a moment: the panel reads where it runs from.",
     k2: "Game plugin", k2_opis: "It lets the panel see speed, fuel, route and lights. <b>The game must be closed.</b> Click <b>Install</b> next to your game.",
+    kg: "GPS map", kg_opis: "A navigation map on your phone. The panel builds it <b>from your own game files</b> (once, about 3–4 min per game, about 700 MB of disk), with your DLCs. It routes to your job's destination or to a destination set on the in-game map. It builds in the background: do the next steps meanwhile. It needs about 5 GB of free RAM: on a PC with 8 GB close the game while it builds.",
+    zbuduj: "Build map", przebuduj: "Rebuild", anuluj: "Cancel", gotowa: "ready", brak_mapy: "no map", nieaktualna: "game changed",
+    nieaktualna_o: "The game or a DLC was updated: rebuild the map to get the new roads.",
+    kroki_budowy: { parser: "Reading game files", mapa: "Assembling roads and junctions", eksport: "Making a light map for the phone", graf: "Building the road network for routing" },
+    budowa_ok: "Map ready. Refresh the GPS on your phone.", budowa_anul: "Build cancelled, the old map is unchanged.", budowa_blad: "Could not build the map:",
+    trasa_wl: "Route and turn-by-turn", trasa_o: "The routing engine runs in the background only while you play and uses about 1.5 GB of RAM. On a weaker PC turn it off: you still get the map.",
+    bez_narzedzi: "The <b>gps</b> folder next to TruckPanel.exe is missing. Extract the whole zip, not just the exe.",
+    bez_trasy: "no routing", bez_trasy_o: "The map is there, but without the road network for routing. Rebuild it (with “Route and turn-by-turn” on).",
+    pomin: "skip, no GPS", pominiete: "skipped", min: "min", s: "s",
     k3: "Windows Firewall", k3_opis: "Without it Windows usually blocks your phone. Click <b>Add rule</b>, then <b>Yes</b> in the Windows prompt. The rule only lets in devices from your home network.",
-    k4: "Phone or tablet", k4_opis: "Scan the QR code (next to this) with your phone camera and open the link. Tip: in the browser menu choose <b>Add to Home screen</b>, so the panel opens like an app, full screen.",
+    k4: "Phone or tablet", k4_opis: "Scan the QR code (next to this) with your phone camera and open the link. The first time, you choose what this device shows: the <b>full panel</b> (buttons, gauges and map) or <b>GPS only</b>, full screen. Each device separately, you can change it later. Tip: in the browser menu choose <b>Add to Home screen</b>, so the panel opens like an app, full screen.",
     k5: "Play", k5_opis: "Start the game. The <b>first</b> time it shows a prompt about the advanced SDK: click <b>OK</b> (that's our plugin). The panel switches to ETS 2 or ATS by itself. Buttons work while the <b>game window is active</b> (click the game).",
     gra_status: "Game", dziala: "running", czekam: "waiting for the game",
     klawisze: "One time: bind a few keys in the game",
@@ -204,6 +256,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const INSTRUKCJA = "https://github.com/GarazKuby87/garazkuby-truck-panel#instalacja-wtyczki-bez-programu";
 let info = null;
+let gpsStan = null;
+const pominGps = () => { try { return localStorage.getItem("bez_gps") === "1"; } catch (e) { return false; } };
 
 function rysuj() {
   document.documentElement.lang = jezyk;
@@ -215,7 +269,7 @@ function rysuj() {
   $("faq").innerHTML = t("faq").map(([p, o]) => `<dt>${p}</dt><dd>${o}</dd>`).join("");
   $("reczna").innerHTML = `${t("reczna")} <a href="${INSTRUKCJA}" target="_blank" rel="noopener">${t("reczna_link")}</a>`;
   if (!info) return;
-  $("adres").textContent = info.adres; $("port").textContent = info.port; $("wersja").textContent = `${t("wersja")} ${info.wersja}`;
+  $("adres").textContent = info.adres.replace(/\/\?k=.*$/, ""); $("klucz").textContent = info.klucz || ""; $("port").textContent = info.port; $("wersja").textContent = `${t("wersja")} ${info.wersja}`;
   const qr = qrcode(0, "M"); qr.addData(info.adres); qr.make();
   $("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
   const gry = Object.entries(info.gry);
@@ -241,19 +295,68 @@ function rysuj() {
   $("inne-adresy").innerHTML = inne.length ? `${t("inne")}<br>${inne.map(a => `<b>${esc(a)}</b>`).join("<br>")}` : "";
   const gra = info.gra && info.gry[info.gra];
   $("gra-status").innerHTML = gra ? `<span class="znacznik ok">${gra.nazwa}: ${t("dziala")}</span>` : `<span class="znacznik szare">${t("czekam")}</span>`;
-  // zielone = zrobione, pomarańczowa ramka = pierwszy niezrobiony krok (telefonu nie da się sprawdzić, więc krok 4 nigdy nie jest "zrobiony")
-  const zrobione = [znalezione.length > 0, znalezione.length > 0 && znalezione.every(([, g]) => g.wtyczka), zaporaOk, false, !!gra];
-  const teraz = zrobione.slice(0, 4).indexOf(false);
+  const gpsGotowe = rysujGps(znalezione);
+  // zielone = zrobione, pomarańczowa ramka = pierwszy niezrobiony krok (telefonu nie da się sprawdzić, więc krok 5 nigdy nie jest "zrobiony")
+  const KROKI = [["krok1", "k1"], ["krok2", "k2"], ["krok-gps", "kg"], ["krok3", "k3"], ["krok4", "k4"], ["krok5", "k5"]];
+  const zrobione = [znalezione.length > 0, znalezione.length > 0 && znalezione.every(([, g]) => g.wtyczka), gpsGotowe, zaporaOk, false, !!gra];
+  const teraz = zrobione.slice(0, 5).indexOf(false);
   zrobione.forEach((z, i) => {
-    const el = $(`krok${i + 1}`);
+    const el = $(KROKI[i][0]);
     el.classList.toggle("zrobione", z); el.classList.toggle("teraz", i === teraz);
     el.querySelector(".nr").textContent = z ? "✓" : i + 1;
     const h = el.querySelector("h3");
-    h.innerHTML = t(`k${i + 1}`) + (i === teraz ? `<span class="teraz-napis">${t("teraz")}</span>` : "");
+    h.innerHTML = t(KROKI[i][1]) + (i === teraz ? `<span class="teraz-napis">${t("teraz")}</span>` : "");
   });
 }
 
-async function odswiez() { try { info = await (await fetch("/info")).json(); } catch (e) {} rysuj(); }
+// krok 3: mapa GPS. Zwraca true, gdy krok można uznać za zrobiony (mapa jest, budowa trwa albo pominięty).
+function rysujGps(znalezione) {
+  const g = gpsStan;
+  if (!g) { $("gps").innerHTML = ""; return pominGps(); }
+  if (!g.narzedzia) { $("gps").innerHTML = `<div class="komunikat">${t("bez_narzedzi")}</div>`; return pominGps(); }
+  const b = g.budowa || {};
+  const czas = (sek) => sek >= 60 ? `${Math.floor(sek / 60)} ${t("min")} ${sek % 60} ${t("s")}` : `${sek} ${t("s")}`;
+  let html = znalezione.map(([k, gra]) => {
+    const s = g.gry[k] || {};
+    if (b.trwa && b.gra === k) {
+      return `<div class="wiersz"><div class="nazwa"><b>${gra.nazwa}</b>
+        <div class="male">${b.krok + 1}/${b.kroki} · ${t("kroki_budowy")[b.nazwa] || b.nazwa} · ${czas(b.sekundy || 0)}</div>
+        <div class="pasek-postepu"><i style="width:${Math.max(3, b.procent)}%"></i></div></div>
+        <button class="akcja" data-gps-anuluj>${t("anuluj")}</button></div>`;
+    }
+    const bezTrasy = s.mapa && !s.graf && g.trasa;
+    const znak = s.mapa ? (s.nieaktualna ? `<span class="znacznik zle" title="${esc(t("nieaktualna_o"))}">${t("nieaktualna")}</span>` : bezTrasy ? `<span class="znacznik szare" title="${esc(t("bez_trasy_o"))}">${t("bez_trasy")}</span>` : `<span class="znacznik ok">${t("gotowa")}</span>`)
+      : `<span class="znacznik szare">${t("brak_mapy")}</span>`;
+    return `<div class="wiersz"><div class="nazwa"><b>${gra.nazwa}</b>${s.kiedy ? `<div class="sciezka">${esc(s.kiedy)}</div>` : ""}
+      ${s.nieaktualna ? `<div class="male">${t("nieaktualna_o")}</div>` : bezTrasy ? `<div class="male">${t("bez_trasy_o")}</div>` : ""}</div>${znak}
+      <button class="akcja" data-gps-zbuduj="${k}" ${b.trwa ? "disabled" : ""}>${s.mapa ? t("przebuduj") : t("zbuduj")}</button></div>`;
+  }).join("");
+  html += `<div class="wiersz"><label class="przel-wiersz nazwa"><input type="checkbox" id="gps-trasa" ${g.trasa ? "checked" : ""}>
+    <span><b>${t("trasa_wl")}</b><div class="male">${t("trasa_o")}</div></span></label></div>`;
+  const maMape = znalezione.some(([k]) => g.gry[k] && g.gry[k].mapa);
+  if (!maMape && !b.trwa) html += `<div class="male" style="margin-top:6px">${pominGps() ? t("pominiete") : `<a href="#" class="pomin" id="gps-pomin">${t("pomin")}</a>`}</div>`;
+  if (!b.trwa && b.koniec) html += `<div class="komunikat">${b.koniec === "ok" ? t("budowa_ok") : b.koniec === "anulowano" ? t("budowa_anul") : `${t("budowa_blad")} ${esc(b.blad || "")}`}</div>`;
+  $("gps").innerHTML = html;
+  for (const el of document.querySelectorAll("[data-gps-zbuduj]")) el.onclick = () => gpsPost("/gps/zbuduj", { gra: el.dataset.gpsZbuduj });
+  for (const el of document.querySelectorAll("[data-gps-anuluj]")) el.onclick = () => gpsPost("/gps/anuluj", {});
+  $("gps-trasa").onchange = (e) => gpsPost("/gps/trasa", { wl: e.target.checked });
+  if ($("gps-pomin")) $("gps-pomin").onclick = (e) => { e.preventDefault(); try { localStorage.setItem("bez_gps", "1"); } catch (er) {} rysuj(); };
+  return maMape || !!b.trwa || pominGps();
+}
+
+async function odswiez() {
+  try { info = await (await fetch("/info")).json(); } catch (e) {}
+  try { gpsStan = await (await fetch("/gps/stan")).json(); } catch (e) {}
+  rysuj();
+}
+async function gpsPost(adres, dane) {
+  let r = {};
+  try { r = await (await fetch(adres, { method: "POST", body: JSON.stringify(dane) })).json(); } catch (e) {}
+  $("komunikat").textContent = r.ok === false && r.blad ? r.blad : "";
+  odswiez();
+}
+// w trakcie budowy pasek postępu co sekundę, poza tym co 5 s
+setInterval(() => { if (gpsStan && gpsStan.budowa && gpsStan.budowa.trwa) odswiez(); }, 1000);
 async function wtyczka(gra, btn) {
   btn.disabled = true;
   const r = await (await fetch("/wtyczka", { method: "POST", body: JSON.stringify({ gra }) })).json();
@@ -273,6 +376,12 @@ async function zapora() {
   $("komunikat").textContent = ok ? t("uac") : t("uac_nie");
   for (const ms of [3000, 6000, 10000, 15000, 25000]) setTimeout(odswiez, ms);
 }
+$("nowy-klucz").onclick = async (e) => {
+  e.preventDefault();
+  if (!confirm(t("nowy_klucz_pyt"))) return;
+  try { await fetch("/klucz/nowy", { method: "POST", body: "{}" }); } catch (er) {}
+  odswiez();
+};
 for (const b of $("jezyki").children) b.onclick = () => { jezyk = b.dataset.j; try { localStorage.setItem("jezyk", jezyk); } catch (e) {} rysuj(); };
 odswiez(); setInterval(odswiez, 5000);
 </script>

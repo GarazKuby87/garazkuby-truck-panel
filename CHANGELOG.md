@@ -1,5 +1,52 @@
 # Zmiany / Changelog
 
+## v0.9.0 (grudzień 2026)
+
+GPS z prawdziwą mapą i nawigacją, zbudowany z plików Twojej gry, i kod QR z kluczem. Duży krok w stronę wersji 1.0.
+
+### Nowe
+- **Mapa GPS** w kaflu GPS albo na cały ekran: drogi, skrzyżowania, miasta, firmy, stacje, parkingi i serwisy z Twojej gry
+  (z Twoimi DLC). Widok 2D/3D, obrót z jazdą albo północ, tryb nocny, przybliżenie BLISKO / ŚREDNIO / DALEKO.
+- **Nawigacja zakręt po zakręcie**: fioletowa trasa i zielony pasek z następnym manewrem do firmy ze zlecenia
+  albo do **celu ustawionego na mapie w grze** (swobodna jazda, cel czytany z zapisu gry). Przelicza się po zjechaniu z trasy.
+- **Budowa mapy jednym przyciskiem** na stronie startowej (krok 3, ok. 3-4 min na grę) z paskiem postępu.
+  Panel sam zauważa aktualizację gry albo DLC i podpowiada, żeby zbudować mapę od nowa.
+- **Cały panel albo sam GPS**: przy pierwszym otwarciu na telefonie czy tablecie wybierasz, co pokazuje to urządzenie.
+  Np. tablet z przyciskami i telefon z samą nawigacją. Zmiana w Dostosuj → GPS albo przyciskiem ⇄ na mapie.
+- **Każdy przycisk da się ukryć** (prośba z komentarzy: kierunkowskazy na kierownicy). Światła, kierunki, awaryjne, kogut,
+  zapłon i silnik są tylko domyślnie włączone.
+- **GPS na stream**: Źródło przeglądarki w OBS `/gps?obs` (bez przycisków, ustawienia z adresu).
+- **Kod QR z kluczem**: tylko telefon albo tablet, który zeskanował kod, może sterować grą i widzieć dane z gry.
+  Obcy w tej samej sieci (hotel, akademik, praca) zobaczy tylko prośbę o zeskanowanie kodu. Przycisk na stronie startowej
+  „Odłącz wszystkie telefony i tablety” robi nowy klucz.
+- **Sam GPS na starszym, wąskim telefonie**: przyciski mapy mieszczą się w jednym rzędzie, a w 3D na pełnym ekranie
+  mapa nie ucina się już czarnym pasem pod ciężarówką (sprawdzone na Motoroli One).
+- Strona startowa: kafelek „Panel jest darmowy i taki zostanie” z linkami do subskrypcji na YouTube i do Tipply.
+
+### Ważne
+- **Po aktualizacji każde urządzenie raz skanuje nowy kod QR** (stary adres bez klucza pokaże instrukcję).
+  Skrót na ekranie głównym usuń i dodaj na nowo po zeskanowaniu.
+- Paczka ma teraz folder `gps\` (przenośny Node.js i narzędzia map). Rozpakuj **cały** zip, nie tylko exe.
+- Silnik trasy działa w tle tylko podczas gry i zajmuje ok. 1,5 GB RAM; na słabszym komputerze wyłączysz go przełącznikiem
+  „Licz trasę i zakręty” (zostaje sama mapa).
+- Mapy i dane gry nie wychodzą z Twojego komputera.
+- Zamknięcie czarnego okna zamyka też budowę mapy i silnik trasy (nic nie zostaje w tle).
+- Własne przyciski nie wyślą już skrótów Windows (`Alt`+`F4`, `Alt`+`Tab`, `Ctrl`+`Esc`).
+
+### Znane ograniczenia
+- Brak dróg z modów map (ProMods itp.) i ze stref eventów. Ronda bywają opisane jako zwykłe skrzyżowanie.
+- Cel zmieniony na mapie w grze w trakcie jazdy panel łapie przy najbliższym autozapisie (albo od razu po zapisie gry: szybki zapis, domyślnie `F6`, albo Esc → Zapisz grę).
+- Trasę liczy panel, więc może się różnić od trasy z nawigacji w grze.
+- **Radio w grze**: gra nie podaje, czy radio gra ani jaka stacja leci, więc panel pokazuje stan „wg panelu”
+  (włącznik w kaflu radia i przycisk RADIO w kabinie mają wspólny stan) i potwierdza każde kliknięcie („▶ Następna stacja”).
+  Jeśli radio włączysz klawiszem na klawiaturze, panel o tym nie wie: stuknij włącznik raz, żeby się zgadzało.
+
+### Dla programistów
+- Klucz: `%LOCALAPPDATA%\GarazKubyTruckPanel\klucz.txt`, nagłówek `X-Panel-Klucz` albo `?k=`; localhost (ten PC, OBS, USB) bez klucza.
+- `app/gps.py`: budowa mapy (parser → mapa → eksport → graf) i silnik trasy uruchamiany przy grze.
+- `gps/`: `eksport-mapy.mts`, `gk-nawigator.mts` (na nawigatorze truckermudgeon/maps), `gk-zapis.mts` (zapis gry: ScsC/BSII/SiiNunit),
+  `spakuj-gps.mjs` (esbuild do paczki). Całe wydanie: `zrob-wydanie.bat <wersja>`.
+
 ## v0.1.3 (06.12.2026)
 
 Wersja z Waszych próśb z komentarzy: więcej na jednym ekranie, muzyka, rozglądanie i autobusy.

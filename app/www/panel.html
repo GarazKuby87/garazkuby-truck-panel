@@ -9,6 +9,7 @@
 <link rel="icon" href="/ikona.svg">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <title>Truck Panel</title>
+<script src="/klucz.js"></script>
 <style>
   /* v0.1.3: jeden ekran bez przełączania (przyciski, GPS pionowy, kafle, multimedia, rozglądanie) + menu „Dostosuj”.
      Garażowy klimat, ale spokojnie: grafit, ciepła rdza jako akcent, cienka taśma ostrzegawcza.
@@ -119,6 +120,9 @@
   .ok { color: var(--zielony) !important; } .zle { color: var(--czerwony) !important; }
   #kafle { grid-area: kaf; min-width: 0; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(var(--kk, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 
+  /* GPS z mapą (v0.9): cała strona /gps w kaflu */
+  .gps.z-mapa { padding: 0; }
+  .gps.z-mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
   /* GPS pionowy */
   .gps { grid-area: gps; border-top-color: var(--akcent); }
   .gps h3 { color: var(--akcent); }
@@ -181,6 +185,10 @@
   .ster .podpis-ster { flex: 1.3; display: grid; place-items: center; font: 600 11px var(--font); letter-spacing: 1.5px; color: var(--tekst-ciemny); text-transform: uppercase; }
   .stacja { margin-top: 7px; font: 500 13.5px/1.3 var(--font); color: var(--tekst-szary); }
   .stacja b { display: block; font: 700 22px/1.05 var(--liczby); color: var(--tekst); }
+  .stacja b.radio-wl { color: var(--zielony, #3fbf6a); }
+  .stacja .ostatnio { display: block; margin-top: 6px; min-height: 1.3em; color: var(--tekst); transition: opacity .4s; }
+  .stacja .ostatnio.zgas { opacity: 0; }
+  .ster button.wl-radio { outline: 2px solid var(--zielony, #3fbf6a); }
 
   #rozgl { flex: 1; min-height: 64px; flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; }
   #rozgl h3 { letter-spacing: 1.5px; }
@@ -335,6 +343,22 @@
   .m-dol .podp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .m-dol button { margin-left: auto; flex: none; font: 600 13px var(--font); letter-spacing: 1px; text-transform: uppercase; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rama-jasna); background: var(--plyta); color: var(--tekst-szary); }
   .zapisano { color: var(--zielony); opacity: 0; transition: opacity .3s; white-space: nowrap; } .zapisano.widac { opacity: 1; }
+  /* ---- wybór przy pierwszym otwarciu: cały panel albo sam GPS ---- */
+  #wybor { position: fixed; inset: 0; z-index: 30; display: none; background: #121212; color: #eee; padding: 4vmin; overflow: auto;
+    zoom: calc(1 / var(--z, 1));   /* body ma zoom pod ekran wzorcowy, ten ekran ma naturalną skalę urządzenia */
+    flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; text-align: center; }
+  #wybor.on { display: flex; }
+  #wybor h1 { margin: 0; font: 800 clamp(24px, 5vmin, 44px) var(--liczby, sans-serif); text-transform: uppercase; letter-spacing: .02em; }
+  #wybor .pod { margin: 0; color: #aaa; font-size: clamp(14px, 2.4vmin, 19px); max-width: 60ch; }
+  #wybor .karty { display: flex; gap: 3vmin; flex-wrap: wrap; justify-content: center; width: 100%; }
+  #wybor button { flex: 1 1 260px; max-width: 420px; padding: 3vmin; border-radius: 14px; border: 2px solid #333; background: #1c1c1c; color: inherit;
+    font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
+  #wybor button:active { border-color: var(--akcent); background: #242424; }
+  #wybor button svg { width: 100%; height: auto; border-radius: 8px; background: #0b0b0b; }
+  #wybor b { font: 800 clamp(20px, 3.6vmin, 30px) var(--liczby, sans-serif); text-transform: uppercase; }
+  #wybor small { color: #aaa; font-size: clamp(13px, 2.2vmin, 17px); line-height: 1.35; }
+  #wybor .uwaga { color: #777; font-size: 13px; margin: 0; }
+  .wiersz.klik { cursor: pointer; }
 </style>
 <script>
   // Jeden współczynnik dla całego panelu: ekran wzorcowy 1100x600 (poziomo) albo 600x1000 (pionowo)
@@ -415,6 +439,24 @@
   <div class="okienko" id="nowy"></div>
 </div>
 
+<!-- ================= PIERWSZE OTWARCIE: CO POKAZUJE TO URZĄDZENIE ================= -->
+<div id="wybor">
+  <h1 id="w-tyt"></h1>
+  <p class="pod" id="w-pod"></p>
+  <div class="karty">
+    <button data-tryb="panel">
+      <svg viewBox="0 0 160 90"><g fill="#2b2b2b"><rect x="6" y="8" width="26" height="22" rx="3"/><rect x="36" y="8" width="26" height="22" rx="3"/><rect x="6" y="34" width="26" height="22" rx="3"/><rect x="36" y="34" width="26" height="22" rx="3"/><rect x="6" y="60" width="26" height="22" rx="3"/><rect x="36" y="60" width="26" height="22" rx="3"/></g>
+        <rect x="68" y="8" width="38" height="74" rx="3" fill="#2b2b2b"/><rect x="110" y="8" width="44" height="74" rx="3" fill="#24324a"/><path d="M132 82 L130 60 L140 44 L134 8" stroke="#a46cff" stroke-width="3" fill="none"/><path d="M128 70 l4-8 4 8z" fill="#ff8a1e"/></svg>
+      <b id="w-panel"></b><small id="w-panel-o"></small>
+    </button>
+    <button data-tryb="gps">
+      <svg viewBox="0 0 160 90"><rect x="6" y="8" width="148" height="74" rx="3" fill="#24324a"/><path d="M40 8 L60 40 L120 50 L150 82" stroke="#3c4c66" stroke-width="5" fill="none"/><path d="M80 82 L78 56 L96 38 L88 8" stroke="#a46cff" stroke-width="4" fill="none"/><path d="M74 72 l5-11 5 11z" fill="#ff8a1e"/><rect x="10" y="12" width="56" height="14" rx="3" fill="#1f8f4e"/></svg>
+      <b id="w-gps"></b><small id="w-gps-o"></small>
+    </button>
+  </div>
+  <p class="uwaga" id="w-uwaga"></p>
+</div>
+
 <script>
 const TELEMETRIA_MS = 300;        // co tyle pytamy grę o stan
 const MEDIA_MS = 1000;            // co tyle pytamy Windows, co gra
@@ -444,8 +486,13 @@ const TEKSTY = {
     centruj: "Wycentruj", centrum: "Przycisk „Wycentruj”", c_brak: "Ukryj",
     centrum_o: "„Kamera”: ustawia widok z kabiny na wprost (klawisz 1, dla każdego). Scroll Lock / F15: dla head trackingu (opentrack, TrackIR), taki sam klawisz jak „Center” w opentracku.", c_kamera: "Kamera",
     muzyka: "Muzyka z Windows", radio_gra: "Radio w grze", nic_nie_gra: "Nic nie gra. Włącz muzykę na PC: Spotify, YouTube w przeglądarce…",
-    brak_winrt: "Ten komputer nie podaje, co gra. Przyciski i tak działają.", stacja: "Stacja", stacja_opis: "◀ ▶ zmienia stację, środek: głośność",
+    brak_winrt: "Ten komputer nie podaje, co gra. Przyciski i tak działają.", stacja: "Stacja", stacja_opis: "◀ ▶ zmienia stację, środek: głośność. Gra nie podaje nazwy stacji.", radio_wl: "Radio WŁ", radio_wyl: "Radio WYŁ",
     radio_brak: "Ten profil nie ma klawiszy radia.",
+    w_tyt: "Co ma pokazywać to urządzenie?", w_pod: "Wybierasz osobno na każdym telefonie i tablecie, np. tablet z panelem, a telefon z samym GPS-em.",
+    w_panel: "Cały panel", w_panel_o: "Przyciski do gry, wskaźniki i mapa GPS razem. Na tablet przy kierownicy.",
+    w_gps: "Sam GPS", w_gps_o: "Tylko mapa z nawigacją, na cały ekran. Na drugi telefon albo uchwyt przy szybie.",
+    w_uwaga: "Zmienisz to później: w panelu Dostosuj → GPS, a na mapie przycisk ⇄.",
+    na_gps: "Pokaż na tym urządzeniu sam GPS", na_gps_o: "Mapa z nawigacją na cały ekran zamiast panelu. Wrócisz przyciskiem ⇄ na mapie.",
     dostosuj: "Dostosuj", dostosuj_tyt: "Dostosuj panel", gotowe: "Gotowe", domyslne: "Przywróć domyślne", zapisano: "✓ Zapisano",
     zapisuja_sie: "Zmiany zapisują się same, w tym telefonie.", zmiany_od_razu: "zmiany widać od razu w tle",
     wskazowka: "Wszystko zapisuje się w tym telefonie, przyciski osobno dla ETS 2, ATS i COACHES. Na tablecie możesz mieć inny zestaw niż na telefonie.",
@@ -457,9 +504,9 @@ const TEKSTY = {
     l_przyciski: "Zaznacz, co chcesz mieć pod ręką. Im więcej, tym mniejsze przyciski.", na_panelu: "na panelu",
     gesc1: "Duże przyciski, wygodnie trafić w czasie jazdy.", gesc2: "Robi się gęściej: przyciski trochę mniejsze.", gesc3: "Bardzo gęsto. Na telefonie może być ciasno, na tablecie OK.",
     kolor_opis: "Kolorowa kropka przy przycisku zmienia jego kolor. Np. ręczny cały na czerwono, kogut na pomarańczowo.",
-    zawsze_grupa: "Zawsze na panelu", staly: "stały przycisk", wszystkie: "Wszystkie", zadne: "Żadne", klawisz: "klawisz", przypisz: "przypisz w grze",
+    zawsze_grupa: "Podstawowe (domyślnie włączone, możesz ukryć)", staly: "stały przycisk", wszystkie: "Wszystkie", zadne: "Żadne", klawisz: "klawisz", przypisz: "przypisz w grze",
     wlasne: "Własne przyciski", dodaj_wlasny: "Dodaj własny przycisk", dodaj_wlasny_o: "dowolny klawisz, np. drzwi autokaru", dotknij_usun: "dotknij, żeby usunąć",
-    l_kafle: "Kafle z danymi z gry obok GPS.", czas_real: "Czas jazdy w realu", czas_real_o: "Ile naprawdę posiedzisz za kółkiem do celu (czas gry podzielony przez skalę czasu gry).",
+    l_kafle: "Kafle z danymi z gry obok GPS.", mapa: "Mapa w kaflu GPS", mapa_o: "Jadąca mapa z dróg Twojej gry z nawigacją. Wyłączone = sam cel i kilometry.", czas_real: "Czas jazdy w realu", czas_real_o: "Ile naprawdę posiedzisz za kółkiem do celu (czas gry podzielony przez skalę czasu gry).",
     pokazuj: "Pokazuj", chw: "Chwilowe", sr: "Średnie", oba: "Oba",
     spal_o: "Chwilowe liczy panel na bieżąco z ubytku paliwa, jak wyświetlacz w ciężarówce. Średnie to wartość z komputera pokładowego.",
     l_media: "Jeden panel, dwa tryby. Wybierz, czym ma sterować.", media_steruje: "Panel multimediów steruje", radiem: "Radiem w grze", muzyka_win: "Muzyką z Windows",
@@ -491,8 +538,13 @@ const TEKSTY = {
     centruj: "Recenter", centrum: "„Recenter” button", c_brak: "Hide",
     centrum_o: "„Camera”: puts the cab view straight ahead (key 1, works for everyone). Scroll Lock / F15: for head tracking (opentrack, TrackIR), same key as „Center” in opentrack.", c_kamera: "Camera",
     muzyka: "Music from Windows", radio_gra: "In-game radio", nic_nie_gra: "Nothing is playing. Start music on the PC: Spotify, YouTube in a browser…",
-    brak_winrt: "This PC doesn't report what's playing. The buttons still work.", stacja: "Station", stacja_opis: "◀ ▶ changes station, middle: volume",
+    brak_winrt: "This PC doesn't report what's playing. The buttons still work.", stacja: "Station", stacja_opis: "◀ ▶ changes station, middle: volume. The game doesn't report the station name.", radio_wl: "Radio ON", radio_wyl: "Radio OFF",
     radio_brak: "This profile has no radio keys.",
+    w_tyt: "What should this device show?", w_pod: "You choose on each phone and tablet separately, e.g. the tablet shows the panel and the phone just the GPS.",
+    w_panel: "Full panel", w_panel_o: "Game buttons, gauges and the GPS map together. For a tablet by the wheel.",
+    w_gps: "GPS only", w_gps_o: "Just the navigation map, full screen. For a second phone or a windshield mount.",
+    w_uwaga: "You can change it later: Customize → GPS in the panel, or the ⇄ button on the map.",
+    na_gps: "Show only the GPS on this device", na_gps_o: "Full-screen navigation map instead of the panel. Come back with the ⇄ button on the map.",
     dostosuj: "Customize", dostosuj_tyt: "Customize panel", gotowe: "Done", domyslne: "Restore defaults", zapisano: "✓ Saved",
     zapisuja_sie: "Changes save automatically on this phone.", zmiany_od_razu: "changes show up right away",
     wskazowka: "Everything is saved on this phone, buttons separately for ETS 2, ATS and COACHES. Your tablet can have a different set than your phone.",
@@ -504,9 +556,9 @@ const TEKSTY = {
     l_przyciski: "Pick what you want at hand. The more you pick, the smaller the buttons.", na_panelu: "on the panel",
     gesc1: "Big buttons, easy to hit while driving.", gesc2: "Getting denser: buttons a bit smaller.", gesc3: "Very dense. Tight on a phone, fine on a tablet.",
     kolor_opis: "The colour dot next to a button changes its colour. E.g. parking brake all red, beacon orange.",
-    zawsze_grupa: "Always on the panel", staly: "fixed button", wszystkie: "All", zadne: "None", klawisz: "key", przypisz: "bind in game",
+    zawsze_grupa: "Basics (on by default, you can hide them)", staly: "fixed button", wszystkie: "All", zadne: "None", klawisz: "key", przypisz: "bind in game",
     wlasne: "Custom buttons", dodaj_wlasny: "Add a custom button", dodaj_wlasny_o: "any key, e.g. bus doors", dotknij_usun: "tap to remove",
-    l_kafle: "Tiles with game data next to the GPS.", czas_real: "Real driving time", czas_real_o: "How long you'll really sit at the wheel (game time divided by the game's time scale).",
+    l_kafle: "Tiles with game data next to the GPS.", mapa: "Map in the GPS tile", mapa_o: "Moving map from your game roads with navigation. Off = just destination and distance.", czas_real: "Real driving time", czas_real_o: "How long you'll really sit at the wheel (game time divided by the game's time scale).",
     pokazuj: "Show", chw: "Instant", sr: "Average", oba: "Both",
     spal_o: "Instant is calculated live from fuel use, like the truck's display. Average comes from the trip computer.",
     l_media: "One panel, two modes. Choose what it controls.", media_steruje: "Media panel controls", radiem: "In-game radio", muzyka_win: "Music from Windows",
@@ -525,6 +577,26 @@ const TEKSTY = {
 };
 let jezyk = new URLSearchParams(location.search).get("lang") || wczytaj("jezyk", (navigator.language || "en").startsWith("pl") ? "pl" : "en");
 const t = (k) => TEKSTY[jezyk][k] ?? TEKSTY.pl[k] ?? k;
+
+// ---------------- tryb urządzenia: cały panel albo sam GPS ----------------
+// Pytamy raz, przy pierwszym otwarciu na danym urządzeniu (też po aktualizacji ze starszej wersji).
+// "gps" = to urządzenie zawsze przechodzi na mapę na cały ekran; /?wybor pokazuje pytanie jeszcze raz.
+const TRYB = "tryb_urzadzenia";
+const naSamGps = () => location.replace("/gps" + (jezyk === "en" ? "?lang=en" : ""));
+if (!DEMO && !new URLSearchParams(location.search).has("wybor") && wczytaj(TRYB, "") === "gps") naSamGps();
+if (!DEMO && (new URLSearchParams(location.search).has("wybor") || !wczytaj(TRYB, ""))) {
+  for (const [id, k] of [["w-tyt", "w_tyt"], ["w-pod", "w_pod"], ["w-panel", "w_panel"], ["w-panel-o", "w_panel_o"], ["w-gps", "w_gps"], ["w-gps-o", "w_gps_o"], ["w-uwaga", "w_uwaga"]])
+    $(id).textContent = t(k);
+  $("wybor").classList.add("on");
+}
+$("wybor").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tryb]"); if (!b) return;
+  zapisz(TRYB, b.dataset.tryb);
+  if (b.dataset.tryb === "gps") return naSamGps();
+  $("wybor").classList.remove("on");
+  if (location.search.includes("wybor")) history.replaceState(null, "", location.pathname);
+});
+document.addEventListener("click", (e) => { if (e.target.closest("[data-na-gps]")) { zapisz(TRYB, "gps"); naSamGps(); } });
 const tp = (obj, pole) => (jezyk === "en" && obj[pole + "_en"]) || obj[pole]; // pola z profile.json: etykieta / etykieta_en
 const STANY_USA = { AR: "Arkansas", AZ: "Arizona", CA: "California", CO: "Colorado", IA: "Iowa", ID: "Idaho", IL: "Illinois",
   KS: "Kansas", LA: "Louisiana", MO: "Missouri", MT: "Montana", NE: "Nebraska", NM: "New Mexico", NV: "Nevada", OK: "Oklahoma",
@@ -606,7 +678,7 @@ const KOLORY = { "": "#3a3a3a", zielony: "var(--zielony)", pomaranczowy: "var(--
 // wsp: wspólne dla obu gier; gry[gra]: wybór przycisków, kolory, własne przyciski
 const DOMYSLNE_WSP = () => ({ moduly: { gps: true, kafle: true, media: true, rozgl: true }, strona: "prawa",
   kafle: { predkosc: true, paliwo: true, spalanie: true, powietrze: true, silnik: true, przebieg: true },
-  spalanie: "oba", czasReal: true, zrodlo: "pc", okladka: true, glosnosc: false, czulosc: 60, powrot: 3, odwroc: false, centrum: "brak" });
+  spalanie: "oba", czasReal: true, mapa: true, zrodlo: "pc", okladka: true, glosnosc: false, czulosc: 60, powrot: 3, odwroc: false, centrum: "brak" });
 const DOMYSLNE_GRY = () => ({ wybor: {}, kolory: {}, pelny: {}, wlasne: [] });
 let U;
 try { U = JSON.parse(wczytaj("panel013", "null")); } catch (e) { U = null; }
@@ -634,7 +706,8 @@ const stuknieto = {};
 const stany = (() => { if (DEMO) return {}; try { return JSON.parse(wczytaj("stany", "{}")); } catch (e) { return {}; } })();
 const zapiszStany = () => { if (!DEMO) zapisz("stany", JSON.stringify(stany)); };  // demo nie nadpisuje prawdziwych stanów
 const wszystkiePrzyciski = () => profile[gra].sekcje.flatMap(s => s.przyciski || []);
-const widoczny = (p) => p.staly || (G().wybor[p.id] ?? (p.domyslnie !== false));
+// od v0.9 każdy przycisk da się ukryć (prośba widza: kierunkowskazy ma na kierownicy); „stałe” są tylko domyślnie widoczne
+const widoczny = (p) => G().wybor[p.id] ?? (p.domyslnie !== false);
 const kolorPrzycisku = (id, dom) => G().kolory[id] !== undefined ? G().kolory[id] : (dom || "");
 const polaczenie = (ok, tekst) => { $("polaczenie").classList.toggle("blad", !ok); $("polaczenie").querySelector("span").textContent = tekst; };
 
@@ -690,6 +763,7 @@ function przycisk(p, sasiedzi, podglad) {
       if (p.grupa && stany[klucz]) for (const inny of sasiedzi) if (inny !== p && inny.grupa === p.grupa) stany[`${gra}/${inny.id}`] = 0;
     }
     zapiszStany();
+    if (p.id === "radio") pokazRadio("wl");
     if (p.grupa) for (const w of widoczne) odswiezPrzycisk(w.el, w.p, w.klucz); else odswiezPrzycisk(el, p, klucz);
   };
   const koniec = () => {
@@ -710,7 +784,7 @@ function komorkiPanelu() {
   // sekcja z "wierzch": true (np. Autobus w COACHES) idzie cała na początek, przed stałymi
   const wierzch = profile[gra].sekcje.filter(s => s.wierzch).flatMap(s => s.przyciski || []).filter(widoczny);
   const wszystkie = wszystkiePrzyciski().filter(p => !wierzch.includes(p));
-  const lista = [...wierzch, ...wszystkie.filter(p => p.staly), ...wszystkie.filter(p => !p.staly && widoczny(p))];
+  const lista = [...wierzch, ...wszystkie.filter(p => p.staly && widoczny(p)), ...wszystkie.filter(p => !p.staly && widoczny(p))];
   const komorki = [];
   for (const p of lista) {
     const ost = komorki[komorki.length - 1];
@@ -736,7 +810,7 @@ function uklad() {
   }
   if (!kaf && !pra && !m.gps) return { obszary: '"prz"', kolumny: "1fr", wiersze: "1fr" };
   const kol = [];
-  if (m.gps) kol.push(["gps", "235px"]);
+  if (m.gps) kol.push(["gps", W().mapa ? "29%" : "235px"]);
   kol.push([kaf ? "kaf" : null, "minmax(0, 1fr)"]);
   if (pra) kol.push(["pra", "265px"]);
   if (lewo) kol.reverse();
@@ -784,7 +858,7 @@ function zbuduj() {
   siatka.innerHTML = ""; widoczne = [];
   const komorki = komorkiPanelu(), ile = komorki.length;
   const pra = m.media || m.rozgl;
-  const szer = window.SKALA.w - 28 - (pion() ? 0 : (m.gps ? 245 : 0) + (pra && !pokazKafle ? 275 : 0));
+  const szer = window.SKALA.w - 28 - (pion() ? 0 : (m.gps ? (W().mapa ? window.SKALA.w * 0.29 + 10 : 245) : 0) + (pra && !pokazKafle ? 275 : 0));
   let kol = Math.max(2, Math.floor(szer / 160));
   const maxRz = pion() ? 6 : (pokazKafle || pra ? 4 : 6);
   while (Math.ceil(ile / kol) > maxRz) kol++;
@@ -866,12 +940,24 @@ let tripStart = Number(wczytaj("tripStart", 0)), ostatniPrzebieg = 0;
 })();
 
 let ostatniGps = null;
+function wstawMape() {
+  const k = $("k-gps"), src = `/gps?w-panelu${DEMO ? "&demo" : ""}${jezyk === "en" ? "&lang=en" : ""}`;
+  k.classList.add("z-mapa");
+  const f = k.querySelector("iframe");
+  if (f && f.dataset.src === src) return;
+  k.innerHTML = `<iframe data-src="${src}" src="${src}" title="GPS"></iframe>`;
+  ostatniGps = "mapa";
+}
+function setGps(g) {
+  if (W().mapa) return wstawMape();
+  $("k-gps").classList.remove("z-mapa");
+  if (g !== ostatniGps) { $("k-gps").innerHTML = g; ostatniGps = g; }
+}
 function pokazKlaster(info) {
   ostatnieInfo = info;
   if (!info) {
     $("zegar").innerHTML = ""; $("miejsce").innerHTML = "";
-    const g = `<h3>${t("gps")}</h3><div class="pusto">${t("czekam_dane")}</div>`;
-    if (g !== ostatniGps) { $("k-gps").innerHTML = g; ostatniGps = g; }
+    setGps(`<h3>${t("gps")}</h3><div class="pusto">${t("czekam_dane")}</div>`);
     return;
   }
   const ostrz = new Set(info.ostrzezenia || []);
@@ -905,7 +991,7 @@ function pokazKlaster(info) {
       `<div class="wiersze">${wiersze.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("")}</div>` +
       (postep !== null ? `<div class="pasek-wsk"><i style="width:${Math.max(0, Math.min(1, postep)) * 100}%"></i></div>` : "");
   }
-  if (g !== ostatniGps) { $("k-gps").innerHTML = g; ostatniGps = g; }
+  setGps(g);
 
   // prędkość
   const v = Math.round(J.v(info.kmh)), limit = Math.round(J.v(info.limit));
@@ -983,13 +1069,31 @@ function budujMedia() {
     const ma = (id) => radio.some(r => r.id === id);
     const b = (id, ik, cls = "") => ma(id) ? `<button class="${cls}" data-r="${id}">${ikonaSvg(ik)}</button>` : "";
     el.innerHTML = `<div class="gora-media"><h3>${t("radio_gra")}</h3><span class="zrodlo-tag">${esc(profile[gra]?.skrot || "")}</span></div>` +
-      (radio.length ? `<div class="stacja"><b>${t("stacja")}</b>${t("stacja_opis")}</div>
+      (radio.length ? `<div class="stacja"><b id="r-stan"></b>${t("stacja_opis")}<span class="ostatnio zgas" id="r-ostatnio"></span></div>
         <div class="ster">${b("poprzednia", "poprz")}${b("ciszej", "cisz")}${b("glosniej", "glosn")}${b("nastepna", "nast")}</div>
         ${ma("wl") ? `<div class="ster maly">${b("wl", "zasilanie")}<span class="podpis-ster">${t("r_wl")}</span></div>` : ""}`
         : `<div class="nic">${t("radio_brak")}</div>`);
   }
   for (const b of $$("[data-m]", el)) przyciskMedia(b, () => sterujMedia(b.dataset.m));
-  for (const b of $$("[data-r]", el)) przyciskMedia(b, () => wyslij(`${gra}/radio/${b.dataset.r}`, "stuknij"));
+  for (const b of $$("[data-r]", el)) przyciskMedia(b, () => {
+    wyslij(`${gra}/radio/${b.dataset.r}`, "stuknij");
+    // gra nie podaje stanu radia: panel pamięta go sam, wspólnie z przyciskiem RADIO w kabinie
+    if (b.dataset.r === "wl") { stany[`${gra}/radio`] = stany[`${gra}/radio`] ? 0 : 1; zapiszStany(); for (const w of widoczne) odswiezPrzycisk(w.el, w.p, w.klucz); }
+    pokazRadio(b.dataset.r);
+  });
+  if (!pc) pokazRadio();
+}
+// Stan radia „wg panelu” + potwierdzenie ostatniego kliknięcia (gra nie zdradza stacji ani czy radio gra).
+let radioZgas = null;
+function pokazRadio(akcja) {
+  const st = $("r-stan"); if (!st) return;
+  const wl = !!stany[`${gra}/radio`];
+  st.textContent = wl ? t("radio_wl") : t("radio_wyl"); st.classList.toggle("radio-wl", wl);
+  const pw = document.querySelector('#media [data-r="wl"]'); if (pw) pw.classList.toggle("wl-radio", wl);
+  if (!akcja) return;
+  const o = $("r-ostatnio"), znak = { poprzednia: "◀ ", nastepna: "▶ ", ciszej: "− ", glosniej: "+ ", wl: "⏻ " }[akcja] || "";
+  o.textContent = znak + t("r_" + akcja); o.classList.toggle("zgas", false);
+  clearTimeout(radioZgas); radioZgas = setTimeout(() => o.classList.toggle("zgas", true), 2500);
 }
 function przyciskMedia(b, akcja) {
   b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.classList.add("wcisniety"); brzecz(); akcja(); });
@@ -1028,7 +1132,7 @@ function pokazMedia() {
     $("m-pasek").hidden = true;
     return;
   }
-  const okl = W().okladka ? (s.okladka ? `<img class="okladka" src="/okladka?id=${encodeURIComponent(s.okladka)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'okladka'}))">`
+  const okl = W().okladka ? (s.okladka ? `<img class="okladka" src="/okladka?id=${encodeURIComponent(s.okladka)}&k=${encodeURIComponent(window.KLUCZ_PANELU || "")}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'okladka'}))">`
                                          : `<div class="okladka">${ikonaSvg("nuta")}</div>`) : "";
   const klucz = `${okl}|${s.tytul}|${s.wykonawca}`;
   if (klucz !== ostatniaOkladka) {
@@ -1177,7 +1281,7 @@ function budujMenu() {
     <div class="miejsca"><div class="lic" id="lic"></div><div class="opis-m" id="opis-m"></div><div class="bar"><i id="bar"></i></div></div>
     <p class="stale">${t("kolor_opis")}</p>
     <h4 class="grupa">${t("zawsze_grupa")}</h4><div class="opcje">` +
-    wszystkie.filter(p => p.staly).map(p => `<div class="opcja stala">${ikonaSvg(p.ikona)}<span class="o">${esc(tp(p, "etykieta"))}<small>${t("staly")}</small></span>${kropka(p.id, p.kolor)}<span class="ptaszek">●</span></div>`).join("") + `</div>` +
+    wszystkie.filter(p => p.staly).map(p => `<button class="opcja ${widoczny(p) ? "on" : ""}" data-prz="${p.id}">${ikonaSvg(p.ikona)}<span class="o">${esc(tp(p, "etykieta"))}<small>${opisKlawisza(p)}</small></span>${kropka(p.id, p.kolor)}<span class="ptaszek">✓</span></button>`).join("") + `</div>` +
     sekcjePrz.map(([s, lista]) => {
       const wsz = lista.every(widoczny);
       return `<h4 class="grupa">${esc(tp(s, "tytul"))}<button data-grupa="${esc(s.tytul)}">${wsz ? t("zadne") : t("wszystkie")}</button></h4><div class="opcje">` +
@@ -1191,7 +1295,7 @@ function budujMenu() {
 
   <div class="m-sek" id="s-kafle"><h2><span class="nr">03</span>${t("s_kafle")}</h2><p class="lead">${t("l_kafle")}</p>
     <div class="opcje">${KAFLE.map(k => `<button class="opcja ${W().kafle[k] ? "on" : ""}" data-kaf="${k}">${ikonaSvg({ przebieg: "mapa", silnik: "silnik" }[k] || "licznik")}<span class="o">${t(k)}</span><span class="ptaszek">✓</span></button>`).join("")}</div>
-    <h4 class="grupa">GPS</h4><div class="ustaw">${przel("czasReal", t("czas_real"), t("czas_real_o"))}</div>
+    <h4 class="grupa">GPS</h4><div class="ustaw"><div class="wiersz klik" data-na-gps><b>${t("na_gps")} ⇄</b><small>${t("na_gps_o")}</small></div>${przel("mapa", t("mapa"), t("mapa_o"))}${przel("czasReal", t("czas_real"), t("czas_real_o"))}</div>
     <h4 class="grupa">${t("spalanie")}</h4>
     <div class="ustaw"><div class="wiersz"><b>${t("pokazuj")}</b>${segment("spalanie", [["chw", t("chw")], ["sr", t("sr")], ["oba", t("oba")]])}<small>${t("spal_o")}</small></div></div>
   </div>

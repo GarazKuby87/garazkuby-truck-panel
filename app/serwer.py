@@ -6,13 +6,17 @@ Start: python serwer.py albo TruckPanel.exe. Sam Python; pakiet winrt (opcjonaln
 """
 import base64
 import ctypes
+import gzip
+import hmac
 import ipaddress
 import json
 import math
 import os
+import secrets
 import shutil
 import socket
 import struct
+import urllib.request
 import subprocess
 import sys
 import threading
@@ -23,9 +27,10 @@ from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import gps
 from media import Media
 
-WERSJA = "0.1.3"
+WERSJA = "0.9.0"
 PORT = int(os.environ.get("PANEL_PORT", "8765"))
 # w paczce .exe (PyInstaller) pliki leżą w katalogu tymczasowym _MEIPASS
 KATALOG = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -78,6 +83,8 @@ def wlasne_klawisze(lista):
         return None
     if lista[-1] in MODYFIKATORY or any(k not in MODYFIKATORY for k in lista[:-1]):
         return None
+    if "alt" in lista and lista[-1] in ("f4", "tab", "esc", "space") or lista[-1] == "esc" and "ctrl" in lista:
+        return None  # skróty Windows (zamknij okno, przełącz okno, menu okna, Start), nie dla gry
     return lista
 
 # --- SendInput -------------------------------------------------------------
@@ -297,6 +304,8 @@ NAPISY_ETS2 = {"ladunek": 2620, "cel_miasto": 2748, "cel_firma": 2876, "start_mi
 ZAROBEK, NA_ZLECENIU = 4000, 4300
 PSI_NA_BAR = 0.0689476
 POZYCJA_X, POZYCJA_Z = 2200, 2216  # double, metry w świecie gry (truck_dp.coordinateX / Z)
+KURS = 2224  # double, truck_dp.rotationX = heading 0..1 (0 = północ, rośnie w lewo)
+CEL_ID = {"cel_miasto_id": 2684, "cel_firma_id": 2812}  # tokeny z gry (cityDstId / compDstId) do mapy GPS
 
 # --- Gdzie jestem: współrzędne gry -> stopnie geograficzne -> najbliższe miejsce z mapy ETS2 ---
 # Rzutowanie z def/climate.sii (stożkowe Lamberta), jak w projekcie truckermudgeon/maps (libs/map/projections.ts).
@@ -416,6 +425,8 @@ def info_ets2(dane, gra="ets2"):
         **{nazwa: _napis(dane, przes, 64) for nazwa, przes in NAPISY_ETS2.items()},
         "ostrzezenia": [nazwa for nazwa, przes in OSTRZEZENIA_ETS2.items() if dane[przes]],
         "miejsce": _miejsce(dane, gra),
+        "poz": _pozycja(dane),
+        **{nazwa: _napis(dane, przes, 64) for nazwa, przes in CEL_ID.items()},
     }
 
 
@@ -459,6 +470,14 @@ def _miejsce(dane, gra="ets2"):
         return gdzie_jestem(x, z, gra)
     except (OSError, ValueError, ZeroDivisionError):
         return None
+
+
+def _pozycja(dane):
+    """[x, z, kurs, y] do mapy GPS: x/z w układzie gry (jak pliki mapy), kurs 0..1, y = wysokość (nawigacja)."""
+    x, z, kurs, y = (struct.unpack_from("<d", dane, o)[0] for o in (POZYCJA_X, POZYCJA_Z, KURS, POZYCJA_X + 8))
+    if x == 0 and z == 0:
+        return None
+    return [round(x, 1), round(z, 1), round(kurs, 4), round(y, 1)]
 
 
 def _napis(dane, przes, dlugosc):
@@ -532,6 +551,48 @@ def gra_na_pierwszym_planie():
 EXE_GIER = {gra: exe for exe, gra in GRY.items()}
 USTAWIENIA = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "GarazKubyTruckPanel" / "gry.json"
 _pamiec_szukania = {"czas": 0.0, "wynik": {}}
+# Mapy GPS gracz buduje u siebie z plików gry (przycisk na stronie startowej, moduł gps.py). Nie ma ich w paczce: to pochodna plików SCS.
+MAPY = USTAWIENIA.parent / "mapy"
+
+# --- Klucz parowania (od v0.9) ------------------------------------------------
+# Kod QR prowadzi na adres z kluczem (?k=...). Telefon go zapamiętuje i dokleja do każdego zapytania.
+# Bez klucza urządzenie z sieci nie wciśnie klawisza i nie zobaczy danych z gry. Ten komputer (strona startowa,
+# OBS) i kabel USB (adb reverse = połączenie z localhost) klucza nie potrzebują.
+PLIK_KLUCZA = USTAWIENIA.parent / "klucz.txt"
+ZNAKI_KLUCZA = "abcdefghjkmnpqrstuvwxyz23456789"  # bez 0/o, 1/l/i: da się przepisać z ekranu
+
+
+def _nowy_klucz():
+    klucz = "".join(secrets.choice(ZNAKI_KLUCZA) for _ in range(8))  # 31^8 ≈ 850 mld kombinacji
+    PLIK_KLUCZA.parent.mkdir(parents=True, exist_ok=True)
+    PLIK_KLUCZA.write_text(klucz, "utf-8")
+    return klucz
+
+
+def _wczytaj_klucz():
+    try:
+        klucz = PLIK_KLUCZA.read_text("utf-8").strip()
+        if len(klucz) >= 8 and all(c in ZNAKI_KLUCZA for c in klucz):
+            return klucz
+    except OSError:
+        pass
+    return _nowy_klucz()
+
+
+KLUCZ = {"wartosc": None}  # wczytywany w main(), żeby import modułu nie tworzył plików
+_mapy_gz = {}  # gra -> (czas zmiany pliku, bajty gzip)
+
+
+def mapa_gz(gra):
+    """Plik mapy dla telefonu, skompresowany raz i trzymany w pamięci (4 MB -> ok. 1 MB)."""
+    plik = MAPY / f"mapa-{gra}.json"
+    try:
+        zmiana = plik.stat().st_mtime
+    except OSError:
+        return None
+    if gra not in _mapy_gz or _mapy_gz[gra][0] != zmiana:
+        _mapy_gz[gra] = (zmiana, gzip.compress(plik.read_bytes(), 6))
+    return _mapy_gz[gra][1]
 
 
 def _rejestr(korzen, klucz, wartosc):
@@ -680,6 +741,12 @@ def stan_gier():
         wynik[gra] = {"nazwa": nazwa, "katalog": str(katalog) if katalog else None, "zrodlo": zrodlo,
                       "wtyczka": bool(wtyczki and (wtyczki / "scs-telemetry.dll").exists())}
     return wynik
+
+
+def znajdz_gre_pamiec(gra):
+    """Jak znajdz_gre, ale z pamięci stan_gier (szukanie po dyskach najwyżej co 30 s)."""
+    stan_gier()
+    return _pamiec_szukania["wynik"].get(gra, (None, None))
 
 
 _okno_wyboru = threading.Lock()  # tylko jedno okno wyboru folderu naraz
@@ -858,7 +925,7 @@ def petla_usb():
 # --- HTTP ---------------------------------------------------------------------
 TYPY = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2"}
-TRASY = {"/": "panel.html", "/ets2": "panel.html", "/ats": "panel.html", "/coaches": "panel.html", "/start": "start.html",
+TRASY = {"/": "panel.html", "/ets2": "panel.html", "/ats": "panel.html", "/coaches": "panel.html", "/start": "start.html", "/gps": "gps.html",
          "/manifest.json": "manifest.json"}
 
 
@@ -894,6 +961,21 @@ class Obsluga(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         return origin is None or origin == f"http://{self.headers.get('Host')}"
 
+    def _klucz_ok(self):
+        """Ten komputer i USB (localhost) bez klucza; reszta sieci: nagłówek X-Panel-Klucz albo ?k= w adresie."""
+        if self._z_tego_komputera():
+            return True
+        podany = self.headers.get("X-Panel-Klucz") or ""
+        if not podany and "?" in self.path:
+            for para in self.path.split("?", 1)[1].split("&"):
+                if para.startswith("k="):
+                    podany = para[2:]
+        return bool(KLUCZ["wartosc"]) and hmac.compare_digest(podany.encode(), KLUCZ["wartosc"].encode())
+
+    def _bez_klucza(self):
+        time.sleep(0.3)  # zgadywanie klucza po sieci ma być powolne
+        self._json({"blad": "klucz", "opis": "zeskanuj kod QR ze strony startowej panelu"}, 401)
+
     def _z_tego_komputera(self):
         return ipaddress.ip_address(self.client_address[0]).is_loopback
 
@@ -919,25 +1001,50 @@ class Obsluga(BaseHTTPRequestHandler):
         if not self._dozwolony():
             return
         sciezka = self.path.split("?")[0]
+        # pliki strony (html, czcionki, ikony) są dla wszystkich; dane z gry i komputera tylko z kluczem
+        if sciezka not in TRASY and not (WWW / sciezka.lstrip("/")).is_file() and not self._klucz_ok():
+            return self._bez_klucza()
         if sciezka == "/gra":  # panel sam przełącza się na grę, która właśnie działa
             return self._json({"gra": dzialajaca_gra()})
         if sciezka == "/telemetria":
             return self._json({"ets2": telemetria_ets2(dzialajaca_gra() or "ets2")})
+        if sciezka == "/nawigacja":  # trasa i manewry z silnika nawigacji (gps/nawigator, port 8766), jeśli działa
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:8766/nawigacja", timeout=1.5) as o:
+                    return self._odpowiedz(200, o.read(), "application/json; charset=utf-8")
+            except (OSError, ValueError):
+                return self._json({"trasa": None, "brak_silnika": True})
+        if sciezka in ("/mapa/ats", "/mapa/ets2"):  # dane mapy GPS (zbudowane u gracza)
+            bajty = mapa_gz(sciezka.rsplit("/", 1)[1])
+            if bajty is None:
+                return self._json({"blad": "brak mapy"}, 404)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Encoding", "gzip")  # każda przeglądarka to rozpakuje
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(bajty)))
+            self.end_headers()
+            return self.wfile.write(bajty)
         if sciezka == "/media":  # co gra w Windows (Spotify, przeglądarka...)
             return self._json(MEDIA.stan())
         if sciezka == "/okladka":  # ?id=... tylko po to, żeby przeglądarka wiedziała, że to nowy obrazek
             bajty, typ = MEDIA.okladka()
             return self._odpowiedz(200, bajty, typ) if bajty else self.send_error(404)
+        if sciezka == "/gps/stan":  # mapa GPS: zbudowana? aktualna? trwa budowa? (strona startowa)
+            return self._json(gps.stan(znajdz_gre_pamiec))
         if sciezka == "/info":  # dla strony startowej
-            return self._json({"wersja": WERSJA, "port": PORT, "adres": f"http://{adres_lan()}:{PORT}",
+            return self._json({"wersja": WERSJA, "port": PORT, "adres": f"http://{adres_lan()}:{PORT}/?k={KLUCZ['wartosc']}",
+                               "klucz": KLUCZ["wartosc"],
                                "gra": dzialajaca_gra(), "gry": stan_gier(), "zapora": jest_regula_zapory(),
-                               "blokada": program_zablokowany(), "adresy": [f"http://{ip}:{PORT}" for ip in adresy_lan()],
+                               "blokada": program_zablokowany(), "adresy": [f"http://{ip}:{PORT}/?k={KLUCZ['wartosc']}" for ip in adresy_lan()],
                                "adb": bool(znajdz_adb())})
         self._plik(sciezka)
 
     def do_POST(self):
         if not self._dozwolony():
             return
+        if not self._klucz_ok():
+            return self._bez_klucza()
         try:
             dlugosc = int(self.headers.get("Content-Length") or 0)
             if not 0 <= dlugosc <= 4096:  # panel wysyła kilkadziesiąt bajtów
@@ -947,9 +1054,24 @@ class Obsluga(BaseHTTPRequestHandler):
                 raise ValueError
         except ValueError:
             return self._odpowiedz(400, b"zle dane")
-        if self.path in ("/wtyczka", "/zapora", "/wskaz"):  # zmiany na komputerze tylko ze strony otwartej na nim samym
+        if self.path in ("/wtyczka", "/zapora", "/wskaz", "/gps/zbuduj", "/gps/anuluj", "/gps/trasa", "/klucz/nowy"):
+            # zmiany na komputerze tylko ze strony otwartej na nim samym
             if not self._z_tego_komputera():
                 return self._odpowiedz(403, b"tylko z tego komputera")
+            if self.path == "/klucz/nowy":  # odłącza wszystkie telefony i tablety: trzeba zeskanować nowy kod QR
+                KLUCZ["wartosc"] = _nowy_klucz()
+                return self._json({"ok": True})
+            if self.path == "/gps/zbuduj":
+                gra = dane.get("gra")
+                katalog = znajdz_gre(gra)[0] if gra in NAZWY_GIER else None
+                blad = gps.BUDOWA.zacznij(gra, katalog)
+                return self._json({"ok": blad is None, "blad": blad})
+            if self.path == "/gps/anuluj":
+                gps.BUDOWA.anuluj()
+                return self._json({"ok": True})
+            if self.path == "/gps/trasa":
+                gps.ustaw_licz_trase(dane.get("wl") is True)
+                return self._json({"ok": True})
             if self.path == "/zapora":
                 return self._json({"ok": dodaj_regule_zapory()})
             if self.path == "/wskaz":
@@ -963,7 +1085,7 @@ class Obsluga(BaseHTTPRequestHandler):
                 return self._odpowiedz(204)
             try:
                 ustaw_patrzenie(dane["x"], dane["y"]) if gra_na_pierwszym_planie() else None
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, OverflowError):  # OverflowError: Infinity z JSON
                 return self._odpowiedz(400, b"zle dane")
             return self._odpowiedz(204)
         if self.path == "/media":  # muzyka w tle działa też, gdy gra nie jest na pierwszym planie
@@ -1017,13 +1139,15 @@ def main():
     if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS: panel już działa, tylko pokaż stronę startową
         webbrowser.open(f"http://localhost:{PORT}/start")
         return
+    KLUCZ["wartosc"] = _wczytaj_klucz()
     serwer = Serwer(("0.0.0.0", PORT), Obsluga)
     akcje()  # błąd w profile.json ma wyjść od razu przy starcie, a nie przy pierwszym stuknięciu
     threading.Thread(target=petla_patrzenia, daemon=True).start()
     threading.Thread(target=petla_trzymania, daemon=True).start()
     threading.Thread(target=petla_usb, daemon=True).start()
     MEDIA.uruchom()
-    print(f"Panel ETS2/ATS {WERSJA}\n  telefon w tej samej sieci: http://{adres_lan()}:{PORT}\n"
+    gps.uruchom(dzialajaca_gra)  # silnik trasy startuje sam, gdy działa gra z gotową mapą
+    print(f"Panel ETS2/ATS {WERSJA}\n  telefon w tej samej sieci: http://{adres_lan()}:{PORT}/?k={KLUCZ['wartosc']}\n"
           f"  telefon po USB (adb):      http://localhost:{PORT}\n  Zamknij to okno, żeby wyłączyć panel.")
     if "--bez-strony" not in sys.argv:
         webbrowser.open(f"http://localhost:{PORT}/start")
